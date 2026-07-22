@@ -3,8 +3,10 @@ import NavBar from '../components/NavBar';
 import { Link } from 'react-router-dom';
 import { Target, Dna, Activity, ArrowRight, ArrowDown } from 'lucide-react';
 import './LandingPage.css';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function LandingPage() {
+  const { text } = useLanguage();
   return (
     <div className="landing-page">
       <NavBar />
@@ -20,30 +22,30 @@ export default function LandingPage() {
           <div className="hero-content animate-fade-in">
             <div className="badge animate-slide-up">
               <span className="badge-dot"></span>
-              Giới thiệu WorkoutRag AI 2.0
+              {text('Giới thiệu WorkoutRag AI 2.0', 'Introducing WorkoutRag AI 2.0')}
             </div>
             
             <h1 className="hero-title animate-slide-up" style={{ animationDelay: '0.1s' }}>
-              Người bạn đồng hành <br />
-              <span className="text-gradient">thể hình thông minh</span>
+              {text('Người bạn đồng hành', 'Your intelligent')} <br />
+              <span className="text-gradient">{text('thể hình thông minh', 'fitness partner')}</span>
             </h1>
             
             <p className="hero-subtitle animate-slide-up" style={{ animationDelay: '0.2s' }}>
-              Đừng tập luyện theo cảm tính. AI của chúng tôi đối chiếu dữ liệu khoa học thể thao để tạo ra buổi tập phù hợp với mục tiêu của bạn.
+              {text('Đừng tập luyện theo cảm tính. AI của chúng tôi đối chiếu dữ liệu khoa học thể thao để tạo ra buổi tập phù hợp với mục tiêu của bạn.', 'Stop guessing in the gym. Our AI uses exercise science data to generate the right workout for your goals.')}
             </p>
             
             <div className="hero-actions animate-slide-up" style={{ animationDelay: '0.3s' }}>
               <Link to="/generate" className="btn-primary hero-btn">
-                Tạo bài tập cho tôi <ArrowRight size={20} />
+                {text('Tạo bài tập cho tôi', 'Generate my workout')} <ArrowRight size={20} />
               </Link>
               <a href="#how-it-works" className="btn-secondary hero-btn">
-                Cách hoạt động
+                {text('Cách hoạt động', 'How it works')}
               </a>
             </div>
           </div>
 
           <a href="#features" className="scroll-indicator">
-            <span className="scroll-text">Khám phá thêm</span>
+            <span className="scroll-text">{text('Khám phá thêm', 'Discover more')}</span>
             <ArrowDown size={20} className="scroll-icon" />
           </a>
         </section>
@@ -51,8 +53,8 @@ export default function LandingPage() {
         {/* Features Section */}
         <section id="features" className="features-section">
           <div className="section-header text-center">
-            <h2>Tập luyện thông minh, kết quả tốt hơn</h2>
-            <p className="text-secondary">Mọi thứ bạn cần để tối ưu thể trạng.</p>
+            <h2>{text('Tập luyện thông minh, kết quả tốt hơn', 'Smarter training, better results')}</h2>
+            <p className="text-secondary">{text('Mọi thứ bạn cần để tối ưu thể trạng.', 'Everything you need to optimize your fitness.')}</p>
           </div>
           
           <div className="features-grid">
@@ -60,24 +62,24 @@ export default function LandingPage() {
               <div className="feature-icon-wrapper text-emerald">
                 <Target size={28} />
               </div>
-              <h3>Cá nhân hóa chuyên sâu</h3>
-              <p className="text-secondary">Thích ứng tức thì với thiết bị bạn có, dù ở phòng gym hay tập luyện tại nhà.</p>
+              <h3>{text('Cá nhân hóa chuyên sâu', 'Hyper-personalized')}</h3>
+              <p className="text-secondary">{text('Thích ứng tức thì với thiết bị bạn có, dù ở phòng gym hay tập luyện tại nhà.', 'Adapts instantly to your equipment, whether at the gym or at home.')}</p>
             </div>
             
             <div className="feature-card glass-panel">
               <div className="feature-icon-wrapper text-blue">
                 <Dna size={28} />
               </div>
-              <h3>Dựa trên khoa học</h3>
-              <p className="text-secondary">Khai thác dữ liệu cơ sinh học để tối ưu khối lượng tập và khả năng phục hồi, không dùng giáo án chung chung.</p>
+              <h3>{text('Dựa trên khoa học', 'Science-backed')}</h3>
+              <p className="text-secondary">{text('Khai thác dữ liệu cơ sinh học để tối ưu khối lượng tập và khả năng phục hồi, không dùng giáo án chung chung.', 'Uses biomechanics data to optimize training volume and recovery without generic templates.')}</p>
             </div>
             
             <div className="feature-card glass-panel">
               <div className="feature-icon-wrapper text-purple">
                 <Activity size={28} />
               </div>
-              <h3>Tăng tiến cường độ</h3>
-              <p className="text-secondary">Lưu lại các buổi tập để AI đề xuất mức tạ và số lần lặp phù hợp cho buổi tiếp theo.</p>
+              <h3>{text('Tăng tiến cường độ', 'Progressive overload')}</h3>
+              <p className="text-secondary">{text('Lưu lại các buổi tập để AI đề xuất mức tạ và số lần lặp phù hợp cho buổi tiếp theo.', 'Save your workouts so AI can recommend suitable weight and rep increases for your next session.')}</p>
             </div>
           </div>
         </section>
@@ -86,12 +88,12 @@ export default function LandingPage() {
         <section id="how-it-works" className="rag-section">
           <div className="rag-content glass-panel">
             <div className="rag-text">
-              <h2>Vận hành bằng <span className="text-gradient">kiến trúc RAG</span></h2>
+              <h2>{text('Vận hành bằng', 'Powered by')} <span className="text-gradient">{text('kiến trúc RAG', 'RAG architecture')}</span></h2>
               <p className="text-secondary">
-                Phần lớn AI thể hình chỉ suy đoán từ mô hình ngôn ngữ tổng quát. Hệ thống của chúng tôi sử dụng <strong>công nghệ sinh tăng cường truy xuất (RAG)</strong>. Trước khi tạo bài tập, hệ thống tìm kiếm trong kho dữ liệu chuyên biệt để đưa ra giáo án có cơ sở.
+                {text('Phần lớn AI thể hình chỉ suy đoán từ mô hình ngôn ngữ tổng quát. Hệ thống của chúng tôi sử dụng công nghệ sinh tăng cường truy xuất (RAG). Trước khi tạo bài tập, hệ thống tìm kiếm trong kho dữ liệu chuyên biệt để đưa ra giáo án có cơ sở.', 'Most fitness AIs rely only on broad language models. Our system uses Retrieval-Augmented Generation (RAG), searching a dedicated exercise database before creating a fact-based workout.')}
               </p>
               <Link to="/generate" className="btn-primary" style={{ marginTop: '1.5rem', display: 'inline-flex' }}>
-                Trải nghiệm AI ngay
+                {text('Trải nghiệm AI ngay', 'Experience AI now')}
               </Link>
             </div>
             <div className="rag-visual">
@@ -111,7 +113,7 @@ export default function LandingPage() {
             <span className="font-heading font-bold">WorkoutRag</span>
           </div>
           <p className="text-tertiary text-sm">
-            &copy; {new Date().getFullYear()} FitRAG. Được xây dựng cho việc tập luyện thông minh hơn.
+            &copy; {new Date().getFullYear()} FitRAG. {text('Được xây dựng cho việc tập luyện thông minh hơn.', 'Built for smarter training.')}
           </p>
         </div>
       </footer>

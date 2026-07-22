@@ -22,7 +22,7 @@
 
 .onboarding-card {
   padding: 2rem;
-  background: rgba(18, 18, 18, 0.85);
+  background: var(--glass-bg);
   border-radius: 16px;
   max-height: 80vh;
   overflow-y: auto;

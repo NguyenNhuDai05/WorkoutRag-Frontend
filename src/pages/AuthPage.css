@@ -73,7 +73,7 @@
   flex-direction: column;
   gap: 2rem;
   /* Slightly more opaque than default glass for readability */
-  background: rgba(18, 18, 18, 0.8);
+  background: var(--glass-bg);
 }
 
 .auth-header {

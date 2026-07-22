@@ -3,6 +3,7 @@ import { Activity, Menu, X, LogOut, LayoutDashboard } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './NavBar.css';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function NavBar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -10,6 +11,7 @@ export default function NavBar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated, logout } = useAuth();
+  const { text } = useLanguage();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -35,25 +37,25 @@ export default function NavBar() {
 
         {/* Desktop Nav */}
         <div className="nav-links desktop-only">
-          <Link to="/" className={`nav-link ${location.pathname === '/' ? 'active' : ''}`}>Trang chủ</Link>
-          <a href="/#features" className="nav-link">Tính năng</a>
-          <a href="/#how-it-works" className="nav-link">Cách hoạt động</a>
+          <Link to="/" className={`nav-link ${location.pathname === '/' ? 'active' : ''}`}>{text('Trang chủ', 'Home')}</Link>
+          <a href="/#features" className="nav-link">{text('Tính năng', 'Features')}</a>
+          <a href="/#how-it-works" className="nav-link">{text('Cách hoạt động', 'How it works')}</a>
         </div>
 
         <div className="nav-actions desktop-only">
           {isAuthenticated ? (
             <>
               <Link to="/dashboard" className="btn-secondary">
-                <LayoutDashboard size={18} /> Bảng điều khiển
+                <LayoutDashboard size={18} /> {text('Bảng điều khiển', 'Dashboard')}
               </Link>
               <button onClick={handleLogout} className="btn-primary" style={{ backgroundColor: 'transparent', border: '1px solid #ef4444', color: '#ef4444' }}>
-                <LogOut size={18} /> Đăng xuất
+                <LogOut size={18} /> {text('Đăng xuất', 'Log out')}
               </button>
             </>
           ) : (
             <>
-              <Link to="/auth" className="btn-secondary">Đăng nhập</Link>
-              <Link to="/generate" className="btn-primary">Bắt đầu</Link>
+              <Link to="/auth" className="btn-secondary">{text('Đăng nhập', 'Log in')}</Link>
+              <Link to="/generate" className="btn-primary">{text('Bắt đầu', 'Get started')}</Link>
             </>
           )}
         </div>
@@ -70,20 +72,20 @@ export default function NavBar() {
       {/* Mobile Menu */}
       <div className={`mobile-menu ${isMenuOpen ? 'open' : ''} mobile-only`}>
         <div className="mobile-links">
-          <Link to="/" className="mobile-link" onClick={() => setIsMenuOpen(false)}>Trang chủ</Link>
-          <a href="/#features" className="mobile-link" onClick={() => setIsMenuOpen(false)}>Tính năng</a>
-          <a href="/#how-it-works" className="mobile-link" onClick={() => setIsMenuOpen(false)}>Cách hoạt động</a>
+          <Link to="/" className="mobile-link" onClick={() => setIsMenuOpen(false)}>{text('Trang chủ', 'Home')}</Link>
+          <a href="/#features" className="mobile-link" onClick={() => setIsMenuOpen(false)}>{text('Tính năng', 'Features')}</a>
+          <a href="/#how-it-works" className="mobile-link" onClick={() => setIsMenuOpen(false)}>{text('Cách hoạt động', 'How it works')}</a>
           
           <div className="mobile-actions">
             {isAuthenticated ? (
               <>
-                <Link to="/dashboard" className="btn-secondary w-full" onClick={() => setIsMenuOpen(false)}>Bảng điều khiển</Link>
-                <button onClick={handleLogout} className="btn-primary w-full" style={{ backgroundColor: 'transparent', border: '1px solid #ef4444', color: '#ef4444' }}>Đăng xuất</button>
+                <Link to="/dashboard" className="btn-secondary w-full" onClick={() => setIsMenuOpen(false)}>{text('Bảng điều khiển', 'Dashboard')}</Link>
+                <button onClick={handleLogout} className="btn-primary w-full" style={{ backgroundColor: 'transparent', border: '1px solid #ef4444', color: '#ef4444' }}>{text('Đăng xuất', 'Log out')}</button>
               </>
             ) : (
               <>
-                <Link to="/auth" className="btn-secondary w-full" onClick={() => setIsMenuOpen(false)}>Đăng nhập</Link>
-                <Link to="/generate" className="btn-primary w-full" onClick={() => setIsMenuOpen(false)}>Bắt đầu</Link>
+                <Link to="/auth" className="btn-secondary w-full" onClick={() => setIsMenuOpen(false)}>{text('Đăng nhập', 'Log in')}</Link>
+                <Link to="/generate" className="btn-primary w-full" onClick={() => setIsMenuOpen(false)}>{text('Bắt đầu', 'Get started')}</Link>
               </>
             )}
           </div>

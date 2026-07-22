@@ -4,9 +4,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import NavBar from '../components/NavBar';
 import { generateWorkout, saveWorkout, type WorkoutPlan } from '../api/workoutApi';
 import './GeneratorPage.css';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function GeneratorPage() {
   const navigate = useNavigate();
+  const { text } = useLanguage();
   const [isGenerating, setIsGenerating] = useState(false);
   const [goal, setGoal] = useState('');
   const [equipment, setEquipment] = useState('');
@@ -48,7 +50,7 @@ export default function GeneratorPage() {
       setIsAdjusting(false);
       setFeedback(''); // Clear feedback after successful adjustment
     } catch (err: any) {
-      setError(err.message || 'Đã xảy ra lỗi khi tạo bài tập. Vui lòng thử lại.');
+      setError(err.message || text('Đã xảy ra lỗi khi tạo bài tập. Vui lòng thử lại.', 'An error occurred while generating the workout. Please try again.'));
     } finally {
       setIsGenerating(false);
     }
@@ -65,7 +67,7 @@ export default function GeneratorPage() {
       }
       navigate('/dashboard');
     } catch (err) {
-      setError("Không thể lưu bài tập. Vui lòng thử lại");
+      setError(text('Không thể lưu bài tập. Vui lòng thử lại', 'Failed to save the workout. Please try again'));
     }
   };
 
@@ -76,19 +78,19 @@ export default function GeneratorPage() {
       <main className="generator-container animate-fade-in">
         <header className="generator-header">
           <Link to="/dashboard" className="back-link">
-            <ArrowLeft size={16} /> Quay lại bảng điều khiển
+            <ArrowLeft size={16} /> {text('Quay lại bảng điều khiển', 'Back to dashboard')}
           </Link>
           <h1 className="generator-title">
-            <Sparkles className="title-icon" /> Trình tạo bài tập AI
+            <Sparkles className="title-icon" /> {text('Trình tạo bài tập AI', 'AI workout generator')}
           </h1>
-          <p className="generator-subtitle">Nhập thông tin bên dưới để tạo giáo án tập luyện dựa trên khoa học.</p>
+          <p className="generator-subtitle">{text('Nhập thông tin bên dưới để tạo giáo án tập luyện dựa trên khoa học.', 'Enter the information below to generate a science-backed training protocol.')}</p>
         </header>
 
         {error && (
           <div className="error-banner animate-slide-up">
             <AlertTriangle size={20} />
             <span>{error}</span>
-            <button className="retry-btn" onClick={() => handleGenerate(undefined, isAdjusting)}>Thử lại</button>
+            <button className="retry-btn" onClick={() => handleGenerate(undefined, isAdjusting)}>{text('Thử lại', 'Retry')}</button>
           </div>
         )}
 
@@ -97,23 +99,23 @@ export default function GeneratorPage() {
           <div className="glass-panel form-panel">
             <form onSubmit={(e) => handleGenerate(e, false)}>
               <div className="form-group">
-                <label>Mục tiêu / Tình trạng hiện tại</label>
+                <label>{text('Mục tiêu / Tình trạng hiện tại', 'Current goal / status')}</label>
                 <textarea
                   value={goal}
                   onChange={(e) => setGoal(e.target.value)}
-                  placeholder="Tôi cần một buổi tập toàn thân nhanh trong 30 phút. Hôm nay chân của tôi hơi mỏi..."
+                  placeholder={text('Tôi cần một buổi tập toàn thân nhanh trong 30 phút. Hôm nay chân của tôi hơi mỏi...', 'I need a quick 30-minute full-body workout. My legs feel tired today...')}
                   className="glass-input textarea"
                   required
                 />
               </div>
 
               <div className="form-group">
-                <label>Thiết bị hiện có</label>
+                <label>{text('Thiết bị hiện có', 'Available equipment')}</label>
                 <input
                   type="text"
                   value={equipment}
                   onChange={(e) => setEquipment(e.target.value)}
-                  placeholder="Ví dụ: Bodyweight, Dumbbells, Bench"
+                  placeholder={text('Ví dụ: Bodyweight, Dumbbells, Bench', 'e.g. Bodyweight, Dumbbells, Bench')}
                   className="glass-input"
                 />
               </div>
@@ -124,7 +126,7 @@ export default function GeneratorPage() {
                 disabled={isGenerating || !goal}
               >
                 {isGenerating && !isAdjusting ? <Loader2 className="spinner" size={20} /> : <Send size={20} />}
-                {isGenerating && !isAdjusting ? 'Đang tạo giáo án...' : 'Tạo giáo án'}
+                {isGenerating && !isAdjusting ? text('Đang tạo giáo án...', 'Generating protocol...') : text('Tạo giáo án', 'Generate protocol')}
               </button>
             </form>
           </div>
@@ -136,8 +138,8 @@ export default function GeneratorPage() {
                 <div className="brain-glow">
                   <Brain size={48} />
                 </div>
-                <h3>Đang chờ thông tin</h3>
-                <p>Hãy cung cấp mục tiêu và thiết bị để bắt đầu.</p>
+                <h3>{text('Đang chờ thông tin', 'Awaiting information')}</h3>
+                <p>{text('Hãy cung cấp mục tiêu và thiết bị để bắt đầu.', 'Provide your goal and equipment to begin.')}</p>
               </div>
             ) : isGenerating ? (
               <div className="skeleton-loader">
@@ -155,17 +157,17 @@ export default function GeneratorPage() {
               </div>
             ) : workoutResult ? (
               <div className="generated-result animate-slide-up">
-                <h2 className="text-gradient">{workoutResult.workoutName || 'Giáo án đã tạo'}</h2>
-                <p className="result-meta">Tối ưu cho: {equipment || 'Bodyweight'}</p>
+                <h2 className="text-gradient">{workoutResult.workoutName || text('Giáo án đã tạo', 'Generated protocol')}</h2>
+                <p className="result-meta">{text('Tối ưu cho', 'Optimized for')}: {equipment || 'Bodyweight'}</p>
 
                 <div className="workout-card">
                   <div className="workout-header">
-                    <h4>Các bài tập</h4>
+                    <h4>{text('Các bài tập', 'Exercises')}</h4>
                   </div>
                   <ul>
                     {workoutResult.exercises?.map((ex: any, idx: number) => (
                       <li key={idx}>
-                        <strong>{ex.name}</strong> — {ex.sets} hiệp {ex.reps ? `x ${ex.reps}` : ''}
+                        <strong>{ex.name}</strong> — {ex.sets} {text('hiệp', 'sets')} {ex.reps ? `x ${ex.reps}` : ''}
                       </li>
                     ))}
                   </ul>
@@ -176,29 +178,29 @@ export default function GeneratorPage() {
                   {!isAdjusting ? (
                     <div className="feedback-actions">
                       <button className="btn-primary accept-btn" onClick={handleAccept}>
-                        <CheckCircle size={18} /> Chấp nhận và bắt đầu
+                        <CheckCircle size={18} /> {text('Chấp nhận và bắt đầu', 'Accept and start')}
                       </button>
                       <button className="btn-secondary reject-btn" onClick={() => setIsAdjusting(true)}>
-                        <RefreshCcw size={18} /> Từ chối và điều chỉnh
+                        <RefreshCcw size={18} /> {text('Từ chối và điều chỉnh', 'Reject and adjust')}
                       </button>
                     </div>
                   ) : (
                     <div className="adjust-form animate-slide-up">
-                      <label>Bạn muốn thay đổi điều gì?</label>
+                      <label>{text('Bạn muốn thay đổi điều gì?', 'What would you like to change?')}</label>
                       <input
                         type="text"
                         value={feedback}
                         onChange={(e) => setFeedback(e.target.value)}
-                        placeholder="Ví dụ: Tăng độ khó, không squat, giảm số hiệp"
+                        placeholder={text('Ví dụ: Tăng độ khó, không squat, giảm số hiệp', 'e.g. Make it harder, no squats, fewer sets')}
                         className="glass-input"
                         autoFocus
                       />
                       <div className="adjust-actions">
                         <button className="btn-primary" onClick={(e) => handleGenerate(e as any, true)} disabled={isGenerating || !feedback}>
-                          {isGenerating ? <Loader2 className="spinner" size={16} /> : <Sparkles size={16} />} Cập nhật giáo án
+                          {isGenerating ? <Loader2 className="spinner" size={16} /> : <Sparkles size={16} />} {text('Cập nhật giáo án', 'Update protocol')}
                         </button>
                         <button className="btn-secondary" onClick={() => setIsAdjusting(false)} disabled={isGenerating}>
-                          Hủy
+                          {text('Hủy', 'Cancel')}
                         </button>
                       </div>
                     </div>
