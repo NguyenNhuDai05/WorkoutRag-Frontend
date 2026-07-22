@@ -1,32 +1,17 @@
-import axios from "axios";
-
-const API = axios.create({
-  baseURL: "http://localhost:5000/api/user",
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
-
-// Interceptor to attach the token to all user requests
-API.interceptors.request.use((config) => {
-  const token = sessionStorage.getItem("token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
+import { apiClient } from './client';
+import type { LifestyleRequest, UpdateUserProfileRequest, UserProfileResponse } from './types';
 
 export const userApi = {
-  getProfile: async () => {
-    const response = await API.get("/profile");
+  getProfile: async (): Promise<UserProfileResponse> => {
+    const response = await apiClient.get<UserProfileResponse>('/api/user/profile');
     return response.data;
   },
-  updateProfile: async (data: { age?: number; weightKg?: number; heightCm?: number; gender?: string }) => {
-    const response = await API.put("/profile", data);
+  updateProfile: async (data: UpdateUserProfileRequest): Promise<UserProfileResponse> => {
+    const response = await apiClient.put<UserProfileResponse>('/api/user/profile', data);
     return response.data;
   },
-  updateLifestyle: async (data: any) => {
-    const response = await API.put("/lifestyle", data);
+  updateLifestyle: async (data: LifestyleRequest): Promise<{ message: string; biomechanicalNeeds: string[] }> => {
+    const response = await apiClient.put<{ message: string; biomechanicalNeeds: string[] }>('/api/user/lifestyle', data);
     return response.data;
   }
 };

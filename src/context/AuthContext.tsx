@@ -1,88 +1,61 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import type { UserRole } from '../api/types';
 
 type AuthContextType = {
   token: string | null;
   username: string | null;
+  role: UserRole | null;
   isAuthenticated: boolean;
   hasCompletedOnboarding: boolean;
-  login: (newToken: string, hasCompleted?: boolean) => void;
+  login: (newToken: string, hasCompleted?: boolean, role?: UserRole) => void;
   setHasCompletedOnboarding: (value: boolean) => void;
   logout: () => void;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const decodeOnboardingStatus = (token: string | null): boolean => {
-  if (!token) return false;
-  try {
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    const flag = payload.hasCompletedOnboarding ?? payload.HasCompletedOnboarding;
-    return flag === 'true' || flag === true;
-  } catch {
-    return false;
-  }
-};
-
-const decodeUsername = (token: string | null): string | null => {
+const decodePayload = (token: string | null): Record<string, unknown> | null => {
   if (!token) return null;
-  try {
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    return payload.unique_name || payload.name || null;
-  } catch {
-    return null;
-  }
+  try { return JSON.parse(atob(token.split('.')[1])) as Record<string, unknown>; } catch { return null; }
+};
+const decodeOnboardingStatus = (token: string | null): boolean => {
+  const payload = decodePayload(token); const flag = payload?.hasCompletedOnboarding ?? payload?.HasCompletedOnboarding;
+  return flag === 'true' || flag === true;
+};
+const decodeUsername = (token: string | null): string | null => {
+  const payload = decodePayload(token); const value = payload?.unique_name ?? payload?.name;
+  return typeof value === 'string' ? value : null;
+};
+const decodeRole = (token: string | null): UserRole | null => {
+  const payload = decodePayload(token);
+  const value = payload?.role ?? payload?.['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
+  if (value === 'Admin' || value === 'admin') return 'admin';
+  if (value === 'Customer' || value === 'customer') return 'customer';
+  return null;
 };
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [token, setToken] = useState<string | null>(() => {
-    return sessionStorage.getItem('token');
+  const [token, setToken] = useState<string | null>(() => sessionStorage.getItem('token'));
+  const [role, setRole] = useState<UserRole | null>(() => {
+    const stored = sessionStorage.getItem('role');
+    return stored === 'admin' || stored === 'customer' ? stored : decodeRole(sessionStorage.getItem('token'));
   });
-
   const [hasCompletedOnboarding, setHasCompleted] = useState<boolean>(() => {
     const override = sessionStorage.getItem('hasCompletedOnboarding');
-    if (override !== null) {
-      return override === 'true';
-    }
-    const currentToken = sessionStorage.getItem('token');
-    return decodeOnboardingStatus(currentToken);
+    return override !== null ? override === 'true' : decodeOnboardingStatus(sessionStorage.getItem('token'));
   });
-
-  const login = (newToken: string, hasCompletedOverride?: boolean) => {
-    sessionStorage.setItem('token', newToken);
-    setToken(newToken);
-
-    let hasCompleted = hasCompletedOverride;
-    if (hasCompleted === undefined) {
-      hasCompleted = decodeOnboardingStatus(newToken);
-    }
-    sessionStorage.setItem('hasCompletedOnboarding', String(hasCompleted));
-    setHasCompleted(hasCompleted);
+  const login = (newToken: string, hasCompletedOverride?: boolean, roleOverride?: UserRole) => {
+    sessionStorage.setItem('token', newToken); setToken(newToken);
+    const nextRole = roleOverride ?? decodeRole(newToken);
+    if (nextRole) sessionStorage.setItem('role', nextRole); setRole(nextRole);
+    const completed = hasCompletedOverride ?? decodeOnboardingStatus(newToken);
+    sessionStorage.setItem('hasCompletedOnboarding', String(completed)); setHasCompleted(completed);
   };
-
-  const setHasCompletedOnboarding = (value: boolean) => {
-    sessionStorage.setItem('hasCompletedOnboarding', String(value));
-    setHasCompleted(value);
-  };
-
-  const logout = () => {
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('hasCompletedOnboarding');
-    setToken(null);
-    setHasCompleted(false);
-  };
-
-  const isAuthenticated = !!token;
-  const username = decodeUsername(token);
-
-  return (
-    <AuthContext.Provider value={{ token, username, isAuthenticated, hasCompletedOnboarding, login, logout, setHasCompletedOnboarding }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  const setHasCompletedOnboarding = (value: boolean) => { sessionStorage.setItem('hasCompletedOnboarding', String(value)); setHasCompleted(value); };
+  const logout = () => { sessionStorage.removeItem('token'); sessionStorage.removeItem('role'); sessionStorage.removeItem('hasCompletedOnboarding'); setToken(null); setRole(null); setHasCompleted(false); };
+  useEffect(() => { const handleUnauthorized = () => { sessionStorage.removeItem('role'); setToken(null); setRole(null); setHasCompleted(false); }; window.addEventListener('workoutrag:unauthorized', handleUnauthorized); return () => window.removeEventListener('workoutrag:unauthorized', handleUnauthorized); }, []);
+  return <AuthContext.Provider value={{ token, username: decodeUsername(token), role, isAuthenticated: !!token, hasCompletedOnboarding, login, logout, setHasCompletedOnboarding }}>{children}</AuthContext.Provider>;
 }
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error('useAuth must be used within an AuthProvider');
-  return context;
-};
+// eslint-disable-next-line react-refresh/only-export-components
+export const useAuth = () => { const context = useContext(AuthContext); if (!context) throw new Error('useAuth must be used within an AuthProvider'); return context; };

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { onboardingApi } from '../api/onboardingApi';
 import { userApi } from '../api/userApi';
+import { getApiErrorMessage } from '../api/client';
+import type { LifestyleRequest } from '../api/types';
 import { Activity, ArrowRight, ArrowLeft, Loader2, CheckCircle2, Save, RefreshCw } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './OnboardingPage.css';
@@ -43,7 +45,7 @@ export default function OnboardingPage() {
   });
 
   // --- LIFESTYLE STATE ---
-  const [lifestyle, setLifestyle] = useState({
+  const [lifestyle, setLifestyle] = useState<LifestyleRequest>({
     occupation: 'DeskWorker',
     movement: { sittingHoursPerDay: 8, standingHoursPerDay: 1, physicalLaborHoursPerDay: 0 },
     stressors: { oneSidedLoadCarrying: false, repetitiveBending: false, repetitiveLifting: false, overheadWork: false, frequentStairClimbing: false },
@@ -86,21 +88,6 @@ export default function OnboardingPage() {
     loadProfile();
   }, []);
 
-  const getErrorMessage = (err: any, fallback: string): string => {
-    const data = err.response?.data;
-    if (!data) return err.message || fallback;
-    if (typeof data === 'string') return data;
-    if (data.message) return data.message;
-    if (data.title) {
-      if (data.errors) {
-        const msgs = Object.values(data.errors).flat().join(' | ');
-        return `${data.title} - ${msgs}`;
-      }
-      return data.title;
-    }
-    try { return JSON.stringify(data); } catch { return fallback; }
-  };
-
   // Save basic profile fields (age, weight, height) to DB
   const handleSaveProfile = async () => {
     setIsSavingProfile(true);
@@ -114,8 +101,8 @@ export default function OnboardingPage() {
       });
       setProfileSaved(true);
       setTimeout(() => setProfileSaved(false), 2500);
-    } catch (err: any) {
-      setError(getErrorMessage(err, 'Không thể lưu hồ sơ'));
+    } catch (error: unknown) {
+      setError(getApiErrorMessage(error, 'Không thể lưu hồ sơ'));
     } finally {
       setIsSavingProfile(false);
     }
@@ -137,8 +124,8 @@ export default function OnboardingPage() {
       });
       setCurrentAthleticLevel(result.assessment?.level ?? currentAthleticLevel);
       setStep(2);
-    } catch (err: any) {
-      setError(getErrorMessage(err, 'Không thể gửi kết quả đánh giá'));
+    } catch (error: unknown) {
+      setError(getApiErrorMessage(error, 'Không thể gửi kết quả đánh giá'));
     } finally {
       setIsSubmitting(false);
     }
@@ -152,8 +139,8 @@ export default function OnboardingPage() {
       await onboardingApi.submitLifestyle({ ...lifestyle });
       setHasCompletedOnboarding(true);
       navigate('/dashboard');
-    } catch (err: any) {
-      const errorMsg = getErrorMessage(err, 'Không thể gửi thông tin lối sống');
+    } catch (error: unknown) {
+      const errorMsg = getApiErrorMessage(error, 'Không thể gửi thông tin lối sống');
       if (
         errorMsg.toLowerCase().includes('unique constraint') ||
         errorMsg.toLowerCase().includes('duplicate key') ||

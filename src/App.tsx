@@ -6,6 +6,8 @@ import GeneratorPage from './pages/GeneratorPage';
 import OnboardingPage from './pages/OnboardingPage';
 import SettingsPage from './pages/SettingsPage';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { AdminRoute } from './components/AdminRoute';
+import AdminPage from './pages/AdminPage';
 
 
 export default function App() {
@@ -33,6 +35,7 @@ export default function App() {
                     <SettingsPage />
                 </ProtectedRoute>
             } />
+            <Route path="/admin" element={<AdminRoute><AdminPage /></AdminRoute>} />
         </Routes>
     );
 }

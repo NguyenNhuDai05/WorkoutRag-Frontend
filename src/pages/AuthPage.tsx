@@ -3,6 +3,7 @@ import { Activity, Mail, Lock, User, ArrowRight, AlertCircle, CheckCircle2, Eye,
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { authApi } from '../api/authApi';
+import { getApiErrorMessage } from '../api/client';
 import './AuthPage.css';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -37,7 +38,7 @@ export default function AuthPage() {
         if (response.token) {
           // Save JWT to context/sessionStorage
           let hasCompleted = response.hasCompletedOnboarding;
-          login(response.token, hasCompleted);
+          login(response.token, hasCompleted, response.role);
 
           console.log("👉 [DEBUG] Raw API Response:", response);
 
@@ -72,20 +73,8 @@ export default function AuthPage() {
         setPassword('');
         setIsLogin(true);
       }
-    } catch (err: any) {
-      // Safely extract error from axios response
-      if (err.response && err.response.data) {
-        const errorData = err.response.data;
-        if (typeof errorData === 'string') {
-          setError(errorData);
-        } else if (errorData.message) {
-          setError(errorData.message);
-        } else {
-          setError(text('Đã xảy ra lỗi. Vui lòng thử lại.', 'An error occurred. Please try again.'));
-        }
-      } else {
-        setError(text('Lỗi kết nối. Hãy đảm bảo backend đang hoạt động.', 'Network error. Make sure the backend is running.'));
-      }
+    } catch (error: unknown) {
+      setError(getApiErrorMessage(error, text('Đã xảy ra lỗi. Vui lòng thử lại.', 'An error occurred. Please try again.')));
     } finally {
       setIsLoading(false);
     }
