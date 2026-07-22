@@ -113,7 +113,7 @@ export default function OnboardingPage() {
       setProfileSaved(true);
       setTimeout(() => setProfileSaved(false), 2500);
     } catch (err: any) {
-      setError(getErrorMessage(err, 'Failed to save profile'));
+      setError(getErrorMessage(err, 'Không thể lưu hồ sơ'));
     } finally {
       setIsSavingProfile(false);
     }
@@ -136,7 +136,7 @@ export default function OnboardingPage() {
       setCurrentAthleticLevel(result.assessment?.level ?? currentAthleticLevel);
       setStep(2);
     } catch (err: any) {
-      setError(getErrorMessage(err, 'Failed to submit benchmark'));
+      setError(getErrorMessage(err, 'Không thể gửi kết quả đánh giá'));
     } finally {
       setIsSubmitting(false);
     }
@@ -151,7 +151,7 @@ export default function OnboardingPage() {
       setHasCompletedOnboarding(true);
       navigate('/dashboard');
     } catch (err: any) {
-      const errorMsg = getErrorMessage(err, 'Failed to submit lifestyle');
+      const errorMsg = getErrorMessage(err, 'Không thể gửi thông tin lối sống');
       if (
         errorMsg.toLowerCase().includes('unique constraint') ||
         errorMsg.toLowerCase().includes('duplicate key') ||
@@ -175,8 +175,8 @@ export default function OnboardingPage() {
       <div className="onboarding-container animate-fade-in">
         <div className="onboarding-header text-center">
           <Activity className="brand-icon mx-auto mb-2" size={32} color="#10b981" />
-          <h1 className="text-gradient">Athlete Profiling</h1>
-          <p className="text-secondary">Step {step} of 2: {step === 1 ? 'Physical Baseline' : 'Biomechanical & Lifestyle'}</p>
+          <h1 className="text-gradient">Hồ sơ vận động viên</h1>
+          <p className="text-secondary">Bước {step}/2: {step === 1 ? 'Thể trạng nền tảng' : 'Cơ sinh học và lối sống'}</p>
         </div>
 
         <div className="onboarding-card glass-panel">
@@ -188,7 +188,7 @@ export default function OnboardingPage() {
               {/* ── SECTION 1: User Profile ── */}
               <div style={{ marginBottom: '2rem', paddingBottom: '2rem', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                  <h3 style={{ margin: 0 }}>Your Profile</h3>
+                  <h3 style={{ margin: 0 }}>Hồ sơ của bạn</h3>
                   <button
                     type="button"
                     onClick={handleSaveProfile}
@@ -202,28 +202,28 @@ export default function OnboardingPage() {
                         ? <CheckCircle2 size={14} color="#10b981" />
                         : <Save size={14} />
                     }
-                    {profileSaved ? 'Saved!' : 'Save Profile'}
+                    {profileSaved ? 'Đã lưu!' : 'Lưu hồ sơ'}
                   </button>
                 </div>
 
                 <div className="grid-2">
                   <div className="form-group">
-                    <label>Age</label>
+                    <label>Tuổi</label>
                     <input type="number" value={profile.age} onChange={e => setProfile({ ...profile, age: parseInt(e.target.value) })} className="glass-input" />
                   </div>
                   <div className="form-group">
-                    <label>Gender</label>
+                    <label>Giới tính</label>
                     <select value={profile.gender} onChange={e => setProfile({ ...profile, gender: e.target.value })} className="glass-input">
-                      <option>Male</option>
-                      <option>Female</option>
+                      <option value="Male">Nam</option>
+                      <option value="Female">Nữ</option>
                     </select>
                   </div>
                   <div className="form-group">
-                    <label>Weight (kg)</label>
+                    <label>Cân nặng (kg)</label>
                     <input type="number" value={profile.weightKg} onChange={e => setProfile({ ...profile, weightKg: parseFloat(e.target.value) })} className="glass-input" />
                   </div>
                   <div className="form-group">
-                    <label>Height (cm)</label>
+                    <label>Chiều cao (cm)</label>
                     <input type="number" value={profile.heightCm} onChange={e => setProfile({ ...profile, heightCm: parseFloat(e.target.value) })} className="glass-input" />
                   </div>
                 </div>
@@ -232,7 +232,7 @@ export default function OnboardingPage() {
               {/* ── SECTION 2: Athletic Level Calculator ── */}
               <form onSubmit={handleBenchmarkSubmit}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                  <h3 style={{ margin: 0 }}>Athletic Level Calculator</h3>
+                  <h3 style={{ margin: 0 }}>Đánh giá trình độ thể lực</h3>
                   {currentAthleticLevel && (
                     <div style={{
                       display: 'flex', alignItems: 'center', gap: '8px',
@@ -240,37 +240,37 @@ export default function OnboardingPage() {
                       background: 'rgba(16, 185, 129, 0.15)',
                       border: '1px solid rgba(16, 185, 129, 0.4)',
                     }}>
-                      <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Current:</span>
+                      <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Hiện tại:</span>
                       <span style={{ fontWeight: 700, color: '#10b981', fontSize: '0.9rem' }}>{currentAthleticLevel}</span>
                     </div>
                   )}
                 </div>
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1rem' }}>
-                  Enter your performance numbers to calculate or update your athletic level.
+                  Nhập các chỉ số thành tích để tính toán hoặc cập nhật trình độ thể lực của bạn.
                 </p>
 
                 <div className="grid-2">
                   <div className="form-group">
-                    <label>Max Push-ups</label>
+                    <label>Chống đẩy tối đa</label>
                     <input type="number" value={benchmark.pushUpsMax} onChange={e => setBenchmark({ ...benchmark, pushUpsMax: parseInt(e.target.value) })} className="glass-input" required />
                   </div>
                   <div className="form-group">
-                    <label>Max Pull-ups</label>
+                    <label>Kéo xà tối đa</label>
                     <input type="number" value={benchmark.pullUpsMax} onChange={e => setBenchmark({ ...benchmark, pullUpsMax: parseInt(e.target.value) })} className="glass-input" required />
                   </div>
                   <div className="form-group">
-                    <label>Plank Hold (sec)</label>
+                    <label>Thời gian plank (giây)</label>
                     <input type="number" value={benchmark.plankHoldSeconds} onChange={e => setBenchmark({ ...benchmark, plankHoldSeconds: parseInt(e.target.value) })} className="glass-input" required />
                   </div>
                   <div className="form-group">
-                    <label>Squat Reps</label>
+                    <label>Số lần squat</label>
                     <input type="number" value={benchmark.squatReps} onChange={e => setBenchmark({ ...benchmark, squatReps: parseInt(e.target.value) })} className="glass-input" required />
                   </div>
                 </div>
 
                 <div className="form-actions mt-4">
                   <button type="submit" className="btn-primary w-full" disabled={isSubmitting}>
-                    {isSubmitting ? <Loader2 className="spinner" /> : <><RefreshCw size={16} /> Recalculate & Continue</>}
+                    {isSubmitting ? <Loader2 className="spinner" /> : <><RefreshCw size={16} /> Tính lại và tiếp tục</>}
                     <ArrowRight size={18} />
                   </button>
                 </div>
@@ -279,59 +279,59 @@ export default function OnboardingPage() {
             </div>
           ) : (
             <form onSubmit={handleLifestyleSubmit} className="onboarding-form animate-slide-up">
-              <h3>Daily Movement & Occupation</h3>
+              <h3>Vận động hằng ngày và nghề nghiệp</h3>
 
               <div className="form-group mb-4">
-                <label>Primary Occupation</label>
+                <label>Nghề nghiệp chính</label>
                 <select value={lifestyle.occupation} onChange={e => setLifestyle({ ...lifestyle, occupation: e.target.value })} className="glass-input">
-                  <option value="DeskWorker">Desk Worker</option>
-                  <option value="DeliveryDriver">Delivery Driver</option>
-                  <option value="ConstructionWorker">Construction Worker</option>
-                  <option value="FactoryWorker">Factory Worker</option>
-                  <option value="RetailWorker">Retail Worker</option>
-                  <option value="HealthcareWorker">Healthcare Worker</option>
-                  <option value="Student">Student</option>
-                  <option value="Other">Other</option>
+                  <option value="DeskWorker">Nhân viên văn phòng</option>
+                  <option value="DeliveryDriver">Tài xế giao hàng</option>
+                  <option value="ConstructionWorker">Công nhân xây dựng</option>
+                  <option value="FactoryWorker">Công nhân nhà máy</option>
+                  <option value="RetailWorker">Nhân viên bán lẻ</option>
+                  <option value="HealthcareWorker">Nhân viên y tế</option>
+                  <option value="Student">Học sinh / Sinh viên</option>
+                  <option value="Other">Khác</option>
                 </select>
               </div>
 
               <div className="grid-2">
                 <div className="form-group">
-                  <label>Sitting Hours / Day</label>
+                  <label>Số giờ ngồi mỗi ngày</label>
                   <input type="number" value={lifestyle.movement.sittingHoursPerDay} onChange={e => setLifestyle({ ...lifestyle, movement: { ...lifestyle.movement, sittingHoursPerDay: parseInt(e.target.value) } })} className="glass-input" required />
                 </div>
                 <div className="form-group">
-                  <label>Daily Step Count</label>
+                  <label>Số bước chân mỗi ngày</label>
                   <input type="number" value={lifestyle.habits.dailyStepCount} onChange={e => setLifestyle({ ...lifestyle, habits: { ...lifestyle.habits, dailyStepCount: parseInt(e.target.value) } })} className="glass-input" required />
                 </div>
               </div>
 
-              <h3>Pain & Limitations</h3>
+              <h3>Đau nhức và hạn chế vận động</h3>
               <div className="checkbox-grid">
                 <label className="checkbox-label">
                   <input type="checkbox" checked={lifestyle.pain.lowerBackPain} onChange={e => setLifestyle({ ...lifestyle, pain: { ...lifestyle.pain, lowerBackPain: e.target.checked } })} />
-                  Lower Back Pain
+                  Đau lưng dưới
                 </label>
                 <label className="checkbox-label">
                   <input type="checkbox" checked={lifestyle.pain.neckPain} onChange={e => setLifestyle({ ...lifestyle, pain: { ...lifestyle.pain, neckPain: e.target.checked } })} />
-                  Neck Pain
+                  Đau cổ
                 </label>
                 <label className="checkbox-label">
                   <input type="checkbox" checked={lifestyle.pain.shoulderPain} onChange={e => setLifestyle({ ...lifestyle, pain: { ...lifestyle.pain, shoulderPain: e.target.checked } })} />
-                  Shoulder Pain
+                  Đau vai
                 </label>
                 <label className="checkbox-label">
                   <input type="checkbox" checked={lifestyle.pain.kneePain} onChange={e => setLifestyle({ ...lifestyle, pain: { ...lifestyle.pain, kneePain: e.target.checked } })} />
-                  Knee Pain
+                  Đau đầu gối
                 </label>
               </div>
 
               <div className="form-actions mt-4 flex gap-4">
                 <button type="button" className="btn-secondary flex-1" onClick={() => setStep(1)} disabled={isSubmitting}>
-                  <ArrowLeft size={18} /> Back
+                  <ArrowLeft size={18} /> Quay lại
                 </button>
                 <button type="submit" className="btn-primary flex-2" disabled={isSubmitting}>
-                  {isSubmitting ? <Loader2 className="spinner" /> : 'Complete Profiling'} <CheckCircle2 size={18} />
+                  {isSubmitting ? <Loader2 className="spinner" /> : 'Hoàn tất hồ sơ'} <CheckCircle2 size={18} />
                 </button>
               </div>
             </form>

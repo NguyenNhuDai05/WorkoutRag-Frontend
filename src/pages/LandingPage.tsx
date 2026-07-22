@@ -20,30 +20,30 @@ export default function LandingPage() {
           <div className="hero-content animate-fade-in">
             <div className="badge animate-slide-up">
               <span className="badge-dot"></span>
-              Introducing WorkoutRag AI 2.0
+              Giới thiệu WorkoutRag AI 2.0
             </div>
             
             <h1 className="hero-title animate-slide-up" style={{ animationDelay: '0.1s' }}>
-              Your Intelligent <br />
-              <span className="text-gradient">Fitness Partner</span>
+              Người bạn đồng hành <br />
+              <span className="text-gradient">thể hình thông minh</span>
             </h1>
             
             <p className="hero-subtitle animate-slide-up" style={{ animationDelay: '0.2s' }}>
-              Stop guessing in the gym. Our AI cross-references thousands of exercise science documents in real-time to generate the perfect workout for your goals.
+              Đừng tập luyện theo cảm tính. AI của chúng tôi đối chiếu dữ liệu khoa học thể thao để tạo ra buổi tập phù hợp với mục tiêu của bạn.
             </p>
             
             <div className="hero-actions animate-slide-up" style={{ animationDelay: '0.3s' }}>
               <Link to="/generate" className="btn-primary hero-btn">
-                Generate My Workout <ArrowRight size={20} />
+                Tạo bài tập cho tôi <ArrowRight size={20} />
               </Link>
               <a href="#how-it-works" className="btn-secondary hero-btn">
-                How it Works
+                Cách hoạt động
               </a>
             </div>
           </div>
 
           <a href="#features" className="scroll-indicator">
-            <span className="scroll-text">Discover More</span>
+            <span className="scroll-text">Khám phá thêm</span>
             <ArrowDown size={20} className="scroll-icon" />
           </a>
         </section>
@@ -51,8 +51,8 @@ export default function LandingPage() {
         {/* Features Section */}
         <section id="features" className="features-section">
           <div className="section-header text-center">
-            <h2>Smarter Training, Better Results</h2>
-            <p className="text-secondary">Everything you need to optimize your physiology.</p>
+            <h2>Tập luyện thông minh, kết quả tốt hơn</h2>
+            <p className="text-secondary">Mọi thứ bạn cần để tối ưu thể trạng.</p>
           </div>
           
           <div className="features-grid">
@@ -60,24 +60,24 @@ export default function LandingPage() {
               <div className="feature-icon-wrapper text-emerald">
                 <Target size={28} />
               </div>
-              <h3>Hyper-Personalized</h3>
-              <p className="text-secondary">Adapts instantly to your equipment, whether you're at a commercial gym or using what you have at home.</p>
+              <h3>Cá nhân hóa chuyên sâu</h3>
+              <p className="text-secondary">Thích ứng tức thì với thiết bị bạn có, dù ở phòng gym hay tập luyện tại nhà.</p>
             </div>
             
             <div className="feature-card glass-panel">
               <div className="feature-icon-wrapper text-blue">
                 <Dna size={28} />
               </div>
-              <h3>Science-Backed</h3>
-              <p className="text-secondary">Pulls from peer-reviewed biomechanics data to ensure optimal volume and recovery. No generic templates.</p>
+              <h3>Dựa trên khoa học</h3>
+              <p className="text-secondary">Khai thác dữ liệu cơ sinh học để tối ưu khối lượng tập và khả năng phục hồi, không dùng giáo án chung chung.</p>
             </div>
             
             <div className="feature-card glass-panel">
               <div className="feature-icon-wrapper text-purple">
                 <Activity size={28} />
               </div>
-              <h3>Progressive Overload</h3>
-              <p className="text-secondary">Log your workouts, and the AI automatically suggests weight and rep increases for your next session.</p>
+              <h3>Tăng tiến cường độ</h3>
+              <p className="text-secondary">Lưu lại các buổi tập để AI đề xuất mức tạ và số lần lặp phù hợp cho buổi tiếp theo.</p>
             </div>
           </div>
         </section>
@@ -86,12 +86,12 @@ export default function LandingPage() {
         <section id="how-it-works" className="rag-section">
           <div className="rag-content glass-panel">
             <div className="rag-text">
-              <h2>Powered by <span className="text-gradient">RAG Architecture</span></h2>
+              <h2>Vận hành bằng <span className="text-gradient">kiến trúc RAG</span></h2>
               <p className="text-secondary">
-                Most fitness AIs just guess using broad language models. Our system uses <strong>Retrieval-Augmented Generation (RAG)</strong>. Before generating your workout, it searches a dedicated database of exercise protocols and physiological data to give you fact-based routines.
+                Phần lớn AI thể hình chỉ suy đoán từ mô hình ngôn ngữ tổng quát. Hệ thống của chúng tôi sử dụng <strong>công nghệ sinh tăng cường truy xuất (RAG)</strong>. Trước khi tạo bài tập, hệ thống tìm kiếm trong kho dữ liệu chuyên biệt để đưa ra giáo án có cơ sở.
               </p>
               <Link to="/generate" className="btn-primary" style={{ marginTop: '1.5rem', display: 'inline-flex' }}>
-                Experience the AI Now
+                Trải nghiệm AI ngay
               </Link>
             </div>
             <div className="rag-visual">
@@ -111,7 +111,7 @@ export default function LandingPage() {
             <span className="font-heading font-bold">WorkoutRag</span>
           </div>
           <p className="text-tertiary text-sm">
-            &copy; {new Date().getFullYear()} FitRAG. Built for smarter training.
+            &copy; {new Date().getFullYear()} FitRAG. Được xây dựng cho việc tập luyện thông minh hơn.
           </p>
         </div>
       </footer>

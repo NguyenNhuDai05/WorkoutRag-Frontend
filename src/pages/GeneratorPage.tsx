@@ -48,7 +48,7 @@ export default function GeneratorPage() {
       setIsAdjusting(false);
       setFeedback(''); // Clear feedback after successful adjustment
     } catch (err: any) {
-      setError(err.message || 'An error occurred during generation. Please try again.');
+      setError(err.message || 'Đã xảy ra lỗi khi tạo bài tập. Vui lòng thử lại.');
     } finally {
       setIsGenerating(false);
     }
@@ -65,7 +65,7 @@ export default function GeneratorPage() {
       }
       navigate('/dashboard');
     } catch (err) {
-      setError("Failed to save the workout. Please try again");
+      setError("Không thể lưu bài tập. Vui lòng thử lại");
     }
   };
 
@@ -76,19 +76,19 @@ export default function GeneratorPage() {
       <main className="generator-container animate-fade-in">
         <header className="generator-header">
           <Link to="/dashboard" className="back-link">
-            <ArrowLeft size={16} /> Back to Dashboard
+            <ArrowLeft size={16} /> Quay lại bảng điều khiển
           </Link>
           <h1 className="generator-title">
-            <Sparkles className="title-icon" /> AI Workout Synthesizer
+            <Sparkles className="title-icon" /> Trình tạo bài tập AI
           </h1>
-          <p className="generator-subtitle">Input your parameters below to generate a science-backed training protocol.</p>
+          <p className="generator-subtitle">Nhập thông tin bên dưới để tạo giáo án tập luyện dựa trên khoa học.</p>
         </header>
 
         {error && (
           <div className="error-banner animate-slide-up">
             <AlertTriangle size={20} />
             <span>{error}</span>
-            <button className="retry-btn" onClick={() => handleGenerate(undefined, isAdjusting)}>Retry</button>
+            <button className="retry-btn" onClick={() => handleGenerate(undefined, isAdjusting)}>Thử lại</button>
           </div>
         )}
 
@@ -97,23 +97,23 @@ export default function GeneratorPage() {
           <div className="glass-panel form-panel">
             <form onSubmit={(e) => handleGenerate(e, false)}>
               <div className="form-group">
-                <label>Current Goal / Status</label>
+                <label>Mục tiêu / Tình trạng hiện tại</label>
                 <textarea
                   value={goal}
                   onChange={(e) => setGoal(e.target.value)}
-                  placeholder="I need a fast 30-minute full body workout. My legs are feeling pretty tired today..."
+                  placeholder="Tôi cần một buổi tập toàn thân nhanh trong 30 phút. Hôm nay chân của tôi hơi mỏi..."
                   className="glass-input textarea"
                   required
                 />
               </div>
 
               <div className="form-group">
-                <label>Available Equipment</label>
+                <label>Thiết bị hiện có</label>
                 <input
                   type="text"
                   value={equipment}
                   onChange={(e) => setEquipment(e.target.value)}
-                  placeholder="e.g. Bodyweight, Dumbbells, Bench"
+                  placeholder="Ví dụ: Bodyweight, Dumbbells, Bench"
                   className="glass-input"
                 />
               </div>
@@ -124,7 +124,7 @@ export default function GeneratorPage() {
                 disabled={isGenerating || !goal}
               >
                 {isGenerating && !isAdjusting ? <Loader2 className="spinner" size={20} /> : <Send size={20} />}
-                {isGenerating && !isAdjusting ? 'Synthesizing Protocol...' : 'Generate Protocol'}
+                {isGenerating && !isAdjusting ? 'Đang tạo giáo án...' : 'Tạo giáo án'}
               </button>
             </form>
           </div>
@@ -136,8 +136,8 @@ export default function GeneratorPage() {
                 <div className="brain-glow">
                   <Brain size={48} />
                 </div>
-                <h3>Awaiting Parameters</h3>
-                <p>Provide your goals and equipment to begin.</p>
+                <h3>Đang chờ thông tin</h3>
+                <p>Hãy cung cấp mục tiêu và thiết bị để bắt đầu.</p>
               </div>
             ) : isGenerating ? (
               <div className="skeleton-loader">
@@ -155,17 +155,17 @@ export default function GeneratorPage() {
               </div>
             ) : workoutResult ? (
               <div className="generated-result animate-slide-up">
-                <h2 className="text-gradient">{workoutResult.workoutName || 'Generated Protocol'}</h2>
-                <p className="result-meta">Optimized for: {equipment || 'Bodyweight'}</p>
+                <h2 className="text-gradient">{workoutResult.workoutName || 'Giáo án đã tạo'}</h2>
+                <p className="result-meta">Tối ưu cho: {equipment || 'Bodyweight'}</p>
 
                 <div className="workout-card">
                   <div className="workout-header">
-                    <h4>Exercises</h4>
+                    <h4>Các bài tập</h4>
                   </div>
                   <ul>
                     {workoutResult.exercises?.map((ex: any, idx: number) => (
                       <li key={idx}>
-                        <strong>{ex.name}</strong> — {ex.sets} sets {ex.reps ? `x ${ex.reps}` : ''}
+                        <strong>{ex.name}</strong> — {ex.sets} hiệp {ex.reps ? `x ${ex.reps}` : ''}
                       </li>
                     ))}
                   </ul>
@@ -176,29 +176,29 @@ export default function GeneratorPage() {
                   {!isAdjusting ? (
                     <div className="feedback-actions">
                       <button className="btn-primary accept-btn" onClick={handleAccept}>
-                        <CheckCircle size={18} /> Accept & Start
+                        <CheckCircle size={18} /> Chấp nhận và bắt đầu
                       </button>
                       <button className="btn-secondary reject-btn" onClick={() => setIsAdjusting(true)}>
-                        <RefreshCcw size={18} /> Reject & Adjust
+                        <RefreshCcw size={18} /> Từ chối và điều chỉnh
                       </button>
                     </div>
                   ) : (
                     <div className="adjust-form animate-slide-up">
-                      <label>What needs to change?</label>
+                      <label>Bạn muốn thay đổi điều gì?</label>
                       <input
                         type="text"
                         value={feedback}
                         onChange={(e) => setFeedback(e.target.value)}
-                        placeholder="e.g. Make it harder, no squats, less sets"
+                        placeholder="Ví dụ: Tăng độ khó, không squat, giảm số hiệp"
                         className="glass-input"
                         autoFocus
                       />
                       <div className="adjust-actions">
                         <button className="btn-primary" onClick={(e) => handleGenerate(e as any, true)} disabled={isGenerating || !feedback}>
-                          {isGenerating ? <Loader2 className="spinner" size={16} /> : <Sparkles size={16} />} Update Protocol
+                          {isGenerating ? <Loader2 className="spinner" size={16} /> : <Sparkles size={16} />} Cập nhật giáo án
                         </button>
                         <button className="btn-secondary" onClick={() => setIsAdjusting(false)} disabled={isGenerating}>
-                          Cancel
+                          Hủy
                         </button>
                       </div>
                     </div>
