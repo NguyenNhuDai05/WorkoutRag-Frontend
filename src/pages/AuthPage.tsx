@@ -37,7 +37,7 @@ export default function AuthPage() {
         if (response.token) {
           // Save JWT to context/sessionStorage
           let hasCompleted = response.hasCompletedOnboarding;
-          login(response.token, hasCompleted);
+          const authenticatedRole = login(response.token, hasCompleted);
 
           console.log("👉 [DEBUG] Raw API Response:", response);
 
@@ -58,7 +58,7 @@ export default function AuthPage() {
           }
 
           // Guide user to dashboard immediately upon login
-          navigate('/dashboard');
+          navigate(authenticatedRole === 'Admin' ? '/admin' : '/dashboard');
         } else {
           setError(text('Không nhận được mã xác thực từ máy chủ', 'No authentication token received from the server'));
         }

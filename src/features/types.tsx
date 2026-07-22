@@ -17,4 +17,5 @@ export interface AuthResponse {
   token: string;
   userId: string;
   hasCompletedOnboarding?: boolean;
+  role?: 'user' | 'admin';
 }
