@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Activity, Mail, Lock, User, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Activity, Mail, Lock, User, ArrowRight, AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { authApi } from '../api/authApi';
 import './AuthPage.css';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
@@ -12,6 +13,7 @@ export default function AuthPage() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   // Request State
   const [isLoading, setIsLoading] = useState(false);
@@ -20,6 +22,7 @@ export default function AuthPage() {
 
   const navigate = useNavigate();
   const { login } = useAuth();
+  const { text } = useLanguage();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,13 +60,13 @@ export default function AuthPage() {
           // Guide user to dashboard immediately upon login
           navigate('/dashboard');
         } else {
-          setError("No token received from server");
+          setError(text('Không nhận được mã xác thực từ máy chủ', 'No authentication token received from the server'));
         }
       } else {
         // Handle Register
         const response = await authApi.register({ username, email, password });
         // C# controller returns: new { message = "User registered...", userId = user.Id }
-        setSuccess(response.message || 'Registration successful! Please log in.');
+        setSuccess(response.message || text('Đăng ký thành công! Vui lòng đăng nhập.', 'Registration successful! Please log in.'));
 
         // Reset specific fields and switch to login view
         setPassword('');
@@ -78,10 +81,10 @@ export default function AuthPage() {
         } else if (errorData.message) {
           setError(errorData.message);
         } else {
-          setError('An error occurred. Please try again.');
+          setError(text('Đã xảy ra lỗi. Vui lòng thử lại.', 'An error occurred. Please try again.'));
         }
       } else {
-        setError('Network error. Ensure your backend is running.');
+        setError(text('Lỗi kết nối. Hãy đảm bảo backend đang hoạt động.', 'Network error. Make sure the backend is running.'));
       }
     } finally {
       setIsLoading(false);
@@ -93,6 +96,7 @@ export default function AuthPage() {
     setError(null);
     setSuccess(null);
     setPassword('');
+    setShowPassword(false);
   };
 
   return (
@@ -111,11 +115,11 @@ export default function AuthPage() {
         {/* Auth Card */}
         <div className="auth-card glass-panel">
           <div className="auth-header">
-            <h2>{isLogin ? 'Welcome back' : 'Create your baseline'}</h2>
+            <h2>{isLogin ? text('Chào mừng bạn trở lại', 'Welcome back') : text('Tạo hồ sơ nền tảng', 'Create your baseline')}</h2>
             <p>
               {isLogin
-                ? 'Enter your credentials to access your dashboard.'
-                : 'Register to start generating intelligent workouts.'}
+                ? text('Nhập thông tin đăng nhập để truy cập bảng điều khiển.', 'Enter your credentials to access your dashboard.')
+                : text('Đăng ký để bắt đầu tạo các bài tập thông minh.', 'Register to start generating intelligent workouts.')}
             </p>
           </div>
 
@@ -136,7 +140,7 @@ export default function AuthPage() {
           <form className="auth-form" onSubmit={handleSubmit}>
             {/* Username Input */}
             <div className="input-group">
-              <label>Username</label>
+              <label>{text('Tên đăng nhập', 'Username')}</label>
               <div className="input-wrapper">
                 <User className="input-icon" size={20} />
                 <input
@@ -153,7 +157,7 @@ export default function AuthPage() {
             {/* Email Input (Only for Register) */}
             {!isLogin && (
               <div className="input-group animate-slide-up">
-                <label>Email Address</label>
+                <label>{text('Địa chỉ email', 'Email address')}</label>
                 <div className="input-wrapper">
                   <Mail className="input-icon" size={20} />
                   <input
@@ -170,26 +174,35 @@ export default function AuthPage() {
 
             {/* Password Input */}
             <div className="input-group">
-              <label>Password</label>
+              <label>{text('Mật khẩu', 'Password')}</label>
               <div className="input-wrapper">
                 <Lock className="input-icon" size={20} />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   placeholder="••••••••"
                   className="glass-input"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                 />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword((current) => !current)}
+                  aria-label={showPassword ? text('Ẩn mật khẩu', 'Hide password') : text('Hiện mật khẩu', 'Show password')}
+                  title={showPassword ? text('Ẩn mật khẩu', 'Hide password') : text('Hiện mật khẩu', 'Show password')}
+                >
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                </button>
               </div>
             </div>
 
             <button type="submit" className="btn-primary auth-submit" disabled={isLoading}>
               {isLoading ? (
-                'Processing...'
+                text('Đang xử lý...', 'Processing...')
               ) : (
                 <>
-                  {isLogin ? 'Authenticate' : 'Initialize Profile'}
+                  {isLogin ? text('Đăng nhập', 'Log in') : text('Khởi tạo hồ sơ', 'Initialize profile')}
                   <ArrowRight size={18} />
                 </>
               )}
@@ -199,14 +212,14 @@ export default function AuthPage() {
           {/* Toggle State */}
           <div className="auth-toggle">
             <span className="text-tertiary">
-              {isLogin ? "Don't have an account? " : "Already have an account? "}
+              {isLogin ? text('Chưa có tài khoản? ', "Don't have an account? ") : text('Đã có tài khoản? ', 'Already have an account? ')}
             </span>
             <button
               type="button"
               onClick={toggleMode}
               className="toggle-btn"
             >
-              {isLogin ? 'Register here' : 'Log in instead'}
+              {isLogin ? text('Đăng ký tại đây', 'Register here') : text('Chuyển sang đăng nhập', 'Log in instead')}
             </button>
           </div>
         </div>

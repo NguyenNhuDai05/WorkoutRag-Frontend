@@ -4,6 +4,7 @@ import AuthPage from './pages/AuthPage';
 import DashboardPage from './pages/DashBoardPage';
 import GeneratorPage from './pages/GeneratorPage';
 import OnboardingPage from './pages/OnboardingPage';
+import SettingsPage from './pages/SettingsPage';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
 
@@ -25,6 +26,11 @@ export default function App() {
             <Route path="/generate" element={
                 <ProtectedRoute>
                     <GeneratorPage />
+                </ProtectedRoute>
+            } />
+            <Route path="/settings" element={
+                <ProtectedRoute>
+                    <SettingsPage />
                 </ProtectedRoute>
             } />
         </Routes>

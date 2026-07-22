@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react';
-import { Activity, Settings, History, Sparkles, TrendingUp, Calendar, Loader2, X, LogOut, User } from 'lucide-react';
+import { Activity, Settings, History, Sparkles, TrendingUp, Loader2, X, LogOut, User } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getWorkoutHistory, type WorkoutHistory, type WorkoutPlan } from '../api/workoutApi';
 import { useAuth } from '../context/AuthContext';
 import './DashboardPage.css';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function DashboardPage() {
   const { logout, username } = useAuth();
   const navigate = useNavigate();
+  const { language, text } = useLanguage();
   const [historyItems, setHistoryItems] = useState<WorkoutHistory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +36,7 @@ export default function DashboardPage() {
         const data = await getWorkoutHistory();
         setHistoryItems(data);
       } catch (err: any) {
-        setError(err.message || 'Failed to load workout history');
+        setError(err.message || 'Không thể tải lịch sử tập luyện');
       } finally {
         setIsLoading(false);
       }
@@ -47,7 +49,7 @@ export default function DashboardPage() {
     try {
       const date = new Date(dateString);
       const day = date.getDate().toString().padStart(2, '0');
-      const month = date.toLocaleString('default', { month: 'short' });
+      const month = date.toLocaleString(language === 'vi' ? 'vi-VN' : 'en-US', { month: 'short' });
       return { day, month };
     } catch {
       return { day: '--', month: '---' };
@@ -81,38 +83,30 @@ export default function DashboardPage() {
         <nav className="sidebar-nav">
           <Link to="/generate" className="nav-item primary-nav">
             <Sparkles size={20} />
-            <span className="nav-text">New Workout</span>
+            <span className="nav-text">{text('Bài tập mới', 'New workout')}</span>
           </Link>
 
           <div className="nav-section">
-            <p className="nav-section-title">Menu</p>
+            <p className="nav-section-title">{text('Danh mục', 'Menu')}</p>
             <button className="nav-item active">
               <History size={20} />
-              <span className="nav-text">History</span>
-            </button>
-            <button className="nav-item">
-              <TrendingUp size={20} />
-              <span className="nav-text">Analytics</span>
-            </button>
-            <button className="nav-item">
-              <Calendar size={20} />
-              <span className="nav-text">Schedule</span>
+              <span className="nav-text">{text('Lịch sử', 'History')}</span>
             </button>
             <Link to="/onboarding" className="nav-item">
               <User size={20} />
-              <span className="nav-text">Athlete Profile</span>
+              <span className="nav-text">{text('Hồ sơ vận động viên', 'Athlete profile')}</span>
             </Link>
           </div>
         </nav>
 
         <div className="sidebar-footer">
-          <button className="nav-item">
+          <Link to="/settings" className="nav-item">
             <Settings size={20} />
-            <span className="nav-text">Settings</span>
-          </button>
+            <span className="nav-text">{text('Cài đặt', 'Settings')}</span>
+          </Link>
           <button className="nav-item logout-btn" onClick={() => { logout(); navigate('/'); }} style={{ color: '#ef4444' }}>
             <LogOut size={20} />
-            <span className="nav-text">Log Out</span>
+            <span className="nav-text">{text('Đăng xuất', 'Log out')}</span>
           </button>
         </div>
       </aside>
@@ -121,12 +115,12 @@ export default function DashboardPage() {
       <main className="dashboard-main animate-fade-in">
         <header className="dashboard-header">
           <div>
-            <h1>Welcome back, {username || 'Athlete'}</h1>
-            <p className="text-secondary">Here is your recent training activity.</p>
+            <h1>{text('Chào mừng trở lại', 'Welcome back')}, {username || text('Vận động viên', 'Athlete')}</h1>
+            <p className="text-secondary">{text('Đây là hoạt động tập luyện gần đây của bạn.', 'Here is your recent training activity.')}</p>
           </div>
           <div className="header-actions">
             <Link to="/generate" className="btn-primary">
-              <Sparkles size={16} /> Generate Protocol
+              <Sparkles size={16} /> {text('Tạo giáo án', 'Generate protocol')}
             </Link>
           </div>
         </header>
@@ -139,7 +133,7 @@ export default function DashboardPage() {
                 <Activity size={24} className="text-emerald" />
               </div>
               <div className="stat-info">
-                <p className="stat-label">Workouts this week</p>
+                <p className="stat-label">{text('Buổi tập tuần này', 'Workouts this week')}</p>
                 <h3 className="stat-value">{historyItems.length}</h3>
               </div>
             </div>
@@ -149,9 +143,9 @@ export default function DashboardPage() {
                 <History size={24} className="text-blue" />
               </div>
               <div className="stat-info">
-                <p className="stat-label">Total Time</p>
+                <p className="stat-label">{text('Tổng thời gian', 'Total time')}</p>
                 <h3 className="stat-value">
-                  {calculateTotalExercises() * 5} mins
+                  {calculateTotalExercises() * 5} {text('phút', 'mins')}
                 </h3>
               </div>
             </div>
@@ -161,7 +155,7 @@ export default function DashboardPage() {
                 <TrendingUp size={24} className="text-purple" />
               </div>
               <div className="stat-info">
-                <p className="stat-label">Total Exercises</p>
+                <p className="stat-label">{text('Tổng số bài tập', 'Total exercises')}</p>
                 <h3 className="stat-value">
                   {calculateTotalExercises()}
                 </h3>
@@ -172,8 +166,8 @@ export default function DashboardPage() {
           {/* History Table */}
           <div className="history-section glass-panel">
             <div className="section-header">
-              <h2>Recent Workouts</h2>
-              <button className="btn-secondary small">View All</button>
+              <h2>{text('Các buổi tập gần đây', 'Recent workouts')}</h2>
+              <button className="btn-secondary small">{text('Xem tất cả', 'View all')}</button>
             </div>
 
             <div className="history-list">
@@ -187,13 +181,13 @@ export default function DashboardPage() {
                 </div>
               ) : historyItems.length === 0 ? (
                 <div style={{ color: 'var(--text-secondary)', padding: '2rem', textAlign: 'center' }}>
-                  No workouts generated yet. Go synthesize one!
+                  {text('Chưa có bài tập nào. Hãy tạo bài tập đầu tiên!', 'No workouts yet. Generate your first one!')}
                 </div>
               ) : (
                 historyItems.map((item) => {
                   const { day, month } = formatWorkoutDate(item.date);
                   const parsedWorkout = parseWorkoutJson(item.generatedJson);
-                  const workoutName = parsedWorkout?.workoutName || 'Unknown Workout';
+                  const workoutName = parsedWorkout?.workoutName || text('Bài tập chưa xác định', 'Unknown workout');
                   const exerciseList = parsedWorkout?.exercises?.map(e => e.name).slice(0, 3).join(', ');
                   const hasMore = parsedWorkout?.exercises && parsedWorkout.exercises.length > 3;
 
@@ -205,7 +199,7 @@ export default function DashboardPage() {
                       </div>
                       <div className="history-details">
                         <h4>{workoutName}</h4>
-                        <p>{exerciseList || 'No exercises listed'}{hasMore ? '...' : ''} • {parsedWorkout?.exercises?.length || 0} exercises</p>
+                        <p>{exerciseList || text('Không có bài tập', 'No exercises listed')}{hasMore ? '...' : ''} • {parsedWorkout?.exercises?.length || 0} {text('bài tập', 'exercises')}</p>
                       </div>
                       <div className="history-actions">
                         <button className="btn-secondary" onClick={() => {
@@ -216,7 +210,7 @@ export default function DashboardPage() {
                           const savedProgress = localStorage.getItem(`workout_progress_${item.id}`);
                           setCompletedExercises(savedProgress ? JSON.parse(savedProgress) : {});
                         }}>
-                          View / Start
+                          {text('Xem / Bắt đầu', 'View / Start')}
                         </button>
 
                       </div>
@@ -240,7 +234,7 @@ export default function DashboardPage() {
 
               <div className="modal-header">
                 <h2 className="text-gradient">{selectedWorkout.workoutName}</h2>
-                <p className="text-secondary">Workout Protocol Breakdown</p>
+                <p className="text-secondary">{text('Chi tiết giáo án tập luyện', 'Workout protocol breakdown')}</p>
               </div>
 
               <ul style={{ listStyle: 'none', padding: 0 }}>
@@ -268,7 +262,7 @@ export default function DashboardPage() {
                     <div>
                       <strong style={{ fontSize: '1.1rem' }}>{ex.name}</strong>
                       <div className="exercise-meta" style={{ marginTop: '4px', color: 'var(--text-secondary)' }}>
-                        {ex.sets} sets {ex.reps ? `× ${ex.reps}` : ''}
+                        {ex.sets} {text('hiệp', 'sets')} {ex.reps ? `× ${ex.reps}` : ''}
                       </div>
                     </div>
                   </li>
@@ -277,7 +271,7 @@ export default function DashboardPage() {
 
               <div className="modal-actions">
                 <button className="btn-primary w-full" onClick={() => setSelectedWorkout(null)}>
-                  Close Vault
+                  {text('Đóng', 'Close')}
                 </button>
               </div>
             </div>
