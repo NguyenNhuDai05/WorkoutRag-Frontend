@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react';
-import { Activity, Settings, History, Sparkles, TrendingUp, Loader2, X, LogOut, User } from 'lucide-react';
+import { Activity, Settings, History, Sparkles, TrendingUp, Loader2, X, LogOut, User, Shield } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getWorkoutHistory, type WorkoutHistory, type WorkoutPlan } from '../api/workoutApi';
+import { normalizeWorkoutPlan } from '../api/types';
+import { getApiErrorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import './DashboardPage.css';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function DashboardPage() {
-  const { logout, username } = useAuth();
+  const { logout, username, role } = useAuth();
   const navigate = useNavigate();
   const { language, text } = useLanguage();
   const [historyItems, setHistoryItems] = useState<WorkoutHistory[]>([]);
@@ -35,8 +37,8 @@ export default function DashboardPage() {
       try {
         const data = await getWorkoutHistory();
         setHistoryItems(data);
-      } catch (err: any) {
-        setError(err.message || 'Không thể tải lịch sử tập luyện');
+      } catch (error: unknown) {
+        setError(getApiErrorMessage(error, 'Không thể tải lịch sử tập luyện'));
       } finally {
         setIsLoading(false);
       }
@@ -58,7 +60,7 @@ export default function DashboardPage() {
 
   const parseWorkoutJson = (jsonString: string): WorkoutPlan | null => {
     try {
-      return JSON.parse(jsonString) as WorkoutPlan;
+      return normalizeWorkoutPlan(JSON.parse(jsonString));
     } catch {
       return null;
     }
@@ -104,6 +106,10 @@ export default function DashboardPage() {
             <Settings size={20} />
             <span className="nav-text">{text('Cài đặt', 'Settings')}</span>
           </Link>
+          {role === 'admin' && <Link to="/admin" className="nav-item">
+            <Shield size={20} />
+            <span className="nav-text">Quản trị hệ thống</span>
+          </Link>}
           <button className="nav-item logout-btn" onClick={() => { logout(); navigate('/'); }} style={{ color: '#ef4444' }}>
             <LogOut size={20} />
             <span className="nav-text">{text('Đăng xuất', 'Log out')}</span>
@@ -238,7 +244,7 @@ export default function DashboardPage() {
               </div>
 
               <ul style={{ listStyle: 'none', padding: 0 }}>
-                {selectedWorkout.exercises?.map((ex: any, idx: number) => (
+                {selectedWorkout.exercises?.map((ex, idx) => (
                   <li
                     key={idx}
                     style={{

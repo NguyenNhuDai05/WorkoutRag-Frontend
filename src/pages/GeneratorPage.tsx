@@ -3,6 +3,7 @@ import { Send, Loader2, Sparkles, Brain, ArrowLeft, CheckCircle, RefreshCcw, Ale
 import { Link, useNavigate } from 'react-router-dom';
 import NavBar from '../components/NavBar';
 import { generateWorkout, saveWorkout, type WorkoutPlan } from '../api/workoutApi';
+import { getApiErrorMessage } from '../api/client';
 import './GeneratorPage.css';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -49,8 +50,8 @@ export default function GeneratorPage() {
       setHasGenerated(true);
       setIsAdjusting(false);
       setFeedback(''); // Clear feedback after successful adjustment
-    } catch (err: any) {
-      setError(err.message || text('Đã xảy ra lỗi khi tạo bài tập. Vui lòng thử lại.', 'An error occurred while generating the workout. Please try again.'));
+    } catch (error: unknown) {
+      setError(getApiErrorMessage(error, text('Đã xảy ra lỗi khi tạo bài tập. Vui lòng thử lại.', 'An error occurred while generating the workout. Please try again.')));
     } finally {
       setIsGenerating(false);
     }
@@ -66,7 +67,7 @@ export default function GeneratorPage() {
         });
       }
       navigate('/dashboard');
-    } catch (err) {
+    } catch {
       setError(text('Không thể lưu bài tập. Vui lòng thử lại', 'Failed to save the workout. Please try again'));
     }
   };
@@ -165,7 +166,7 @@ export default function GeneratorPage() {
                     <h4>{text('Các bài tập', 'Exercises')}</h4>
                   </div>
                   <ul>
-                    {workoutResult.exercises?.map((ex: any, idx: number) => (
+                    {workoutResult.exercises?.map((ex, idx) => (
                       <li key={idx}>
                         <strong>{ex.name}</strong> — {ex.sets} {text('hiệp', 'sets')} {ex.reps ? `x ${ex.reps}` : ''}
                       </li>
@@ -196,7 +197,7 @@ export default function GeneratorPage() {
                         autoFocus
                       />
                       <div className="adjust-actions">
-                        <button className="btn-primary" onClick={(e) => handleGenerate(e as any, true)} disabled={isGenerating || !feedback}>
+                        <button className="btn-primary" onClick={() => handleGenerate(undefined, true)} disabled={isGenerating || !feedback}>
                           {isGenerating ? <Loader2 className="spinner" size={16} /> : <Sparkles size={16} />} {text('Cập nhật giáo án', 'Update protocol')}
                         </button>
                         <button className="btn-secondary" onClick={() => setIsAdjusting(false)} disabled={isGenerating}>
