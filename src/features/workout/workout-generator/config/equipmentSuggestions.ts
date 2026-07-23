@@ -1,0 +1,21 @@
+export const EQUIPMENT_SUGGESTIONS = [
+  'Bodyweight',
+  'Dumbbells',
+  'Barbell',
+  'Kettlebell',
+  'Resistance Band',
+  'Pull-up Bar',
+  'Bench',
+  'Cable Machine',
+  'Smith Machine',
+  'Squat Rack',
+  'Medicine Ball',
+  'Box',
+  'TRX',
+  'Treadmill',
+  'Stationary Bike',
+  'Jump Rope',
+  'Foam Roller',
+  'Yoga Mat',
+] as const;
+

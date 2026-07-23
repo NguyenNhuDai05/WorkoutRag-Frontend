@@ -1,22 +1,32 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Activity, Settings, History, Sparkles, TrendingUp, Loader2, X, LogOut, User, Shield, Search, SlidersHorizontal, Dumbbell, CheckCircle2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { getWorkoutHistory, type WorkoutHistory, type WorkoutPlan } from '../../api/workoutApi';
-import { normalizeWorkoutPlan } from '../../api/types';
-import { getApiErrorMessage } from '../../api/client';
-import { useAuth } from '../../context/AuthContext';
+import type { WorkoutHistory, WorkoutPlan } from '@/features/workout/types';
+import { useAuth } from '@/context/AuthContext';
 import './DashboardPage.css';
-import { useLanguage } from '../../context/LanguageContext';
-import ModernSelect from '../../components/ModernSelect';
+import { useLanguage } from '@/context/LanguageContext';
+import ModernSelect from '@/components/ModernSelect';
+import {
+  calculateWorkoutProgress,
+  parseWorkoutPlanJson,
+} from '@/features/workout/workout-history/model/workoutHistory';
+import { workoutProgressStorage } from '@/features/workout/workout-progress/lib/workoutProgressStorage';
+import { useWorkoutHistory } from '@/features/workout/workout-history/hooks/useWorkoutHistory';
 
 export default function DashboardPage() {
   const { logout, username, role } = useAuth();
   const navigate = useNavigate();
   const { language, text } = useLanguage();
   const [dashboardNow] = useState(() => Date.now());
-  const [historyItems, setHistoryItems] = useState<WorkoutHistory[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    historyItems,
+    historyProgress,
+    setHistoryProgress,
+    isLoading,
+    error,
+  } = useWorkoutHistory(
+    text('Không thể tải lịch sử tập luyện', 'Unable to load workout history'),
+  );
   const [selectedWorkout, setSelectedWorkout] = useState<WorkoutPlan | null>(null);
 
   const [selectedWorkoutId, setSelectedWorkoutId] = useState<string | null>(null);
@@ -25,43 +35,18 @@ export default function DashboardPage() {
   const [dateFilter, setDateFilter] = useState<'all'|'week'|'month'>('all');
   const [statusFilter, setStatusFilter] = useState<'all'|'not-started'|'in-progress'|'completed'>('all');
   const [historySort, setHistorySort] = useState<'newest'|'oldest'|'name'>('newest');
-  const [historyProgress, setHistoryProgress] = useState<Record<string, Record<number, boolean>>>({});
 
-  //ADD THIS FUNCTION to handle ticking the checkboxes:
   const toggleExercise = (index: number) => {
     setCompletedExercises(prev => {
       const newState = { ...prev, [index]: !prev[index] };
       //Save progress to the browser's local storage so it remembers if you fresh
       if (selectedWorkoutId) {
-        localStorage.setItem(`workout_progress_${selectedWorkoutId}`, JSON.stringify(newState));
+        workoutProgressStorage.set(selectedWorkoutId, newState);
         setHistoryProgress(current => ({ ...current, [selectedWorkoutId]: newState }));
       }
       return newState;
     })
   }
-
-  useEffect(() => {
-    const fetchHistory = async () => {
-      try {
-        const data = await getWorkoutHistory();
-        setHistoryItems(data);
-        setHistoryProgress(Object.fromEntries(data.map(item => {
-          try {
-            const saved = localStorage.getItem(`workout_progress_${item.id}`);
-            return [item.id, saved ? JSON.parse(saved) as Record<number, boolean> : {}];
-          } catch {
-            return [item.id, {}];
-          }
-        })));
-      } catch (error: unknown) {
-        setError(getApiErrorMessage(error, 'Không thể tải lịch sử tập luyện'));
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchHistory();
-  }, []);
 
   const formatWorkoutDate = (dateString: string) => {
     try {
@@ -75,11 +60,7 @@ export default function DashboardPage() {
   };
 
   const parseWorkoutJson = (jsonString: string): WorkoutPlan | null => {
-    try {
-      return normalizeWorkoutPlan(JSON.parse(jsonString));
-    } catch {
-      return null;
-    }
+    return parseWorkoutPlanJson(jsonString);
   };
 
   const calculateTotalExercises = () => {
@@ -89,11 +70,7 @@ export default function DashboardPage() {
     }, 0);
   };
   const getProgress = (item: WorkoutHistory, plan: WorkoutPlan | null) => {
-    const total = plan?.exercises?.length ?? 0;
-    const completed = Math.min(total, Object.values(historyProgress[item.id] ?? {}).filter(Boolean).length);
-    const percentage = total ? Math.min(100, Math.round((completed / total) * 100)) : 0;
-    const status = completed === 0 ? 'not-started' : completed >= total ? 'completed' : 'in-progress';
-    return { total, completed, percentage, status };
+    return calculateWorkoutProgress(plan, historyProgress[item.id]);
   };
   const weeklyWorkoutCount = historyItems.filter(item => dashboardNow - new Date(item.date).getTime() <= 7 * 86400000).length;
   const visibleHistory = historyItems
@@ -273,8 +250,7 @@ export default function DashboardPage() {
                           setSelectedWorkoutId(item.id); // Track the specific workout ID
 
                           // Load any previously ticked boxes from memory!
-                          const savedProgress = localStorage.getItem(`workout_progress_${item.id}`);
-                          setCompletedExercises(savedProgress ? JSON.parse(savedProgress) : {});
+                          setCompletedExercises(workoutProgressStorage.get(item.id));
                         }}>
                           {progress.status === 'completed' ? text('Xem lại', 'Review') : progress.status === 'in-progress' ? text('Tiếp tục', 'Continue') : text('Xem / Bắt đầu', 'View / Start')}
                         </button>

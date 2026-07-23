@@ -1,59 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { onboardingApi } from '../../api/onboardingApi';
-import { userApi } from '../../api/userApi';
-import { getApiErrorMessage } from '../../api/client';
-import type { FitnessAssessmentResult, LifestyleRequest } from '../../api/types';
+import { getApiErrorMessage } from '@/shared/api/apiError';
+import type { FitnessAssessmentResult, LifestyleRequest } from '@/features/onboarding/types';
 import { Activity, ArrowRight, ArrowLeft, Loader2, CheckCircle2, Pencil, RefreshCw, Save, UserRound } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '@/context/AuthContext';
 import './OnboardingPage.css';
-import { useLanguage } from '../../context/LanguageContext';
-import ModernSelect from '../../components/ModernSelect';
-
-type BenchmarkFormState = {
-  pushUpsMax: number;
-  pullUpsMax: number;
-  broadJumpCm: number | '';
-  plankHoldSeconds: number;
-  squatReps: number;
-  oneKmRunTimeSeconds: number | '';
-  canDeepSquat: boolean | null;
-  canTouchToes: boolean | null;
-  canPerformWallSlide: boolean | null;
-  canReachHandsBehindBack: boolean | null;
-  averageSleepHours: number | '';
-  stressLevel: number | '';
-};
-
-const emptyBenchmark: BenchmarkFormState = {
-  pushUpsMax: 20,
-  pullUpsMax: 5,
-  broadJumpCm: '',
-  plankHoldSeconds: 60,
-  squatReps: 30,
-  oneKmRunTimeSeconds: '',
-  canDeepSquat: null,
-  canTouchToes: null,
-  canPerformWallSlide: null,
-  canReachHandsBehindBack: null,
-  averageSleepHours: '',
-  stressLevel: '',
-};
-
-const getBenchmarkStorageKey = (username: string | null) =>
-  `workoutrag_benchmark_${username ?? 'current-user'}`;
-
-const loadSavedBenchmark = (username: string | null): BenchmarkFormState => {
-  try {
-    const saved = localStorage.getItem(getBenchmarkStorageKey(username));
-    if (saved) {
-      return { ...emptyBenchmark, ...JSON.parse(saved) as Partial<BenchmarkFormState> };
-    }
-  } catch {
-    // Ignore invalid locally stored assessment data.
-  }
-  return { ...emptyBenchmark };
-};
+import { useLanguage } from '@/context/LanguageContext';
+import ModernSelect from '@/components/ModernSelect';
+import { benchmarkStorage } from '@/features/onboarding/lib/benchmarkStorage';
+import {
+  DEFAULT_LIFESTYLE,
+  isBenchmarkComplete,
+  isProfileComplete,
+  mergeLifestyleProfile,
+  type AthleteProfileForm,
+} from '@/features/onboarding/model/onboardingModel';
+import { onboardingWorkflow } from '@/features/onboarding/api/onboardingWorkflow';
 
 export default function OnboardingPage() {
   const navigate = useNavigate();
@@ -69,35 +31,27 @@ export default function OnboardingPage() {
   const [profileSaved, setProfileSaved] = useState(false);
 
   // --- PROFILE STATE (stored in DB) ---
-  const [profile, setProfile] = useState({
-    age: null as number | null,
-    weightKg: null as number | null,
-    heightCm: null as number | null,
-    gender: null as string | null,
+  const [profile, setProfile] = useState<AthleteProfileForm>({
+    age: null,
+    weightKg: null,
+    heightCm: null,
+    gender: null,
   });
-  const profileComplete =
-    profile.age !== null &&
-    profile.weightKg !== null &&
-    profile.heightCm !== null &&
-    Boolean(profile.gender);
+  const profileComplete = isProfileComplete(profile);
 
   // --- BENCHMARK STATE (used only for calculation) ---
-  const [benchmark, setBenchmark] = useState<BenchmarkFormState>(() => loadSavedBenchmark(username));
+  const [benchmark, setBenchmark] = useState(() =>
+    benchmarkStorage.get(username),
+  );
 
   // --- LIFESTYLE STATE ---
-  const [lifestyle, setLifestyle] = useState<LifestyleRequest>({
-    occupation: 'DeskWorker',
-    movement: { sittingHoursPerDay: 8, standingHoursPerDay: 1, physicalLaborHoursPerDay: 0 },
-    stressors: { oneSidedLoadCarrying: false, repetitiveBending: false, repetitiveLifting: false, overheadWork: false, frequentStairClimbing: false },
-    recovery: { averageSleepHours: 7, feelsFatiguedAfterWork: true, stressLevel: 6 },
-    habits: { dailyStepCount: 4000, takesMovementBreaks: false, waterIntakeLiters: 1.5, screenTimeHours: 10 },
-    pain: { lowerBackPain: false, neckPain: true, shoulderPain: false, kneePain: false, anklePain: false }
-  });
+  const [lifestyle, setLifestyle] =
+    useState<LifestyleRequest>(DEFAULT_LIFESTYLE);
 
   useEffect(() => {
     const loadProfile = async () => {
       try {
-        const data = await userApi.getProfile();
+        const data = await onboardingWorkflow.loadProfile();
         if (data) {
           setProfile({
             age: data.age,
@@ -109,15 +63,7 @@ export default function OnboardingPage() {
 
           const lp = data.lifestyleProfile;
           if (lp) {
-            setLifestyle(prev => ({
-              ...prev,
-              occupation: lp.occupation ?? prev.occupation,
-              movement: { ...prev.movement, ...lp.movement },
-              stressors: { ...prev.stressors, ...lp.stressors },
-              recovery: { ...prev.recovery, ...lp.recovery },
-              habits: { ...prev.habits, ...lp.habits },
-              pain: { ...prev.pain, ...lp.pain },
-            }));
+            setLifestyle((current) => mergeLifestyleProfile(current, lp));
           }
         }
       } catch {
@@ -128,7 +74,7 @@ export default function OnboardingPage() {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(getBenchmarkStorageKey(username), JSON.stringify(benchmark));
+    benchmarkStorage.set(username, benchmark);
   }, [benchmark, username]);
 
   // Save basic profile fields (age, weight, height) to DB
@@ -136,12 +82,11 @@ export default function OnboardingPage() {
     setIsSavingProfile(true);
     setError(null);
     try {
-      await userApi.updateProfile({
-        age: profile.age!,
-        weightKg: profile.weightKg!,
-        heightCm: profile.heightCm!,
-        gender: profile.gender!,
-      });
+      if (!isProfileComplete(profile)) {
+        setError('Vui lòng nhập đầy đủ thông tin hồ sơ.');
+        return;
+      }
+      await onboardingWorkflow.saveProfile(profile);
       setProfileSaved(true);
       setTimeout(() => setProfileSaved(false), 2500);
     } catch (error: unknown) {
@@ -158,41 +103,17 @@ export default function OnboardingPage() {
       setError('Vui lòng hoàn thiện hồ sơ vận động viên trước khi thực hiện đánh giá.');
       return;
     }
-    const mobilityAnswers = [
-      benchmark.canDeepSquat,
-      benchmark.canTouchToes,
-      benchmark.canPerformWallSlide,
-      benchmark.canReachHandsBehindBack,
-    ];
-    if (
-      benchmark.broadJumpCm === '' ||
-      benchmark.oneKmRunTimeSeconds === '' ||
-      benchmark.averageSleepHours === '' ||
-      benchmark.stressLevel === '' ||
-      mobilityAnswers.some(answer => answer === null)
-    ) {
+    if (!isBenchmarkComplete(benchmark)) {
       setError('Vui lòng nhập đầy đủ tất cả chỉ số đánh giá thể lực.');
       return;
     }
     setIsSubmitting(true);
     setError(null);
     try {
-      // Merge profile fields with benchmark for the calculation request
-      const result = await onboardingApi.submitBenchmark({
-        ...benchmark,
-        broadJumpCm: Number(benchmark.broadJumpCm),
-        oneKmRunTimeSeconds: Number(benchmark.oneKmRunTimeSeconds),
-        averageSleepHours: Number(benchmark.averageSleepHours),
-        stressLevel: Number(benchmark.stressLevel),
-        canDeepSquat: benchmark.canDeepSquat === true,
-        canTouchToes: benchmark.canTouchToes === true,
-        canPerformWallSlide: benchmark.canPerformWallSlide === true,
-        canReachHandsBehindBack: benchmark.canReachHandsBehindBack === true,
-        age: profile.age!,
-        weightKg: profile.weightKg!,
-        heightCm: profile.heightCm!,
-        gender: profile.gender!,
-      });
+      const result = await onboardingWorkflow.calculateAssessment(
+        profile,
+        benchmark,
+      );
       setCurrentAthleticLevel(result.assessment?.level ?? currentAthleticLevel);
       setAssessmentResult(result.assessment);
       setCalculatedBenchmark(JSON.stringify(benchmark));
@@ -208,21 +129,12 @@ export default function OnboardingPage() {
     setIsSubmitting(true);
     setError(null);
     try {
-      await onboardingApi.submitLifestyle({ ...lifestyle });
+      await onboardingWorkflow.completeLifestyle(lifestyle);
       setHasCompletedOnboarding(true);
       navigate('/dashboard');
     } catch (error: unknown) {
       const errorMsg = getApiErrorMessage(error, 'Không thể gửi thông tin lối sống');
-      if (
-        errorMsg.toLowerCase().includes('unique constraint') ||
-        errorMsg.toLowerCase().includes('duplicate key') ||
-        errorMsg.toLowerCase().includes('ix_userlifestyleprofile_userid')
-      ) {
-        setHasCompletedOnboarding(true);
-        navigate('/dashboard');
-      } else {
-        setError(errorMsg);
-      }
+      setError(errorMsg);
     } finally {
       setIsSubmitting(false);
     }
@@ -277,7 +189,7 @@ export default function OnboardingPage() {
                 )}
               </section>
 
-              <div className="legacy-profile-form" style={{ marginBottom: '2rem', paddingBottom: '2rem', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+              <div className="onboarding-profile-form" style={{ marginBottom: '2rem', paddingBottom: '2rem', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                   <h3 style={{ margin: 0 }}>{text('Hồ sơ của bạn', 'Your profile')}</h3>
                   <button

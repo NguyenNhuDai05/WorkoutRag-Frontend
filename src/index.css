@@ -166,6 +166,56 @@ input, textarea {
   font-family: inherit;
 }
 
+/* Shared form primitives.
+   These must stay global because Auth, Onboarding, Profile and Generator
+   are loaded as separate route chunks. */
+.form-group {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.glass-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.875rem 1rem;
+  color: var(--text-primary);
+  font-size: 1rem;
+  line-height: 1.35;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  outline: none;
+}
+
+.glass-input::placeholder {
+  color: var(--text-tertiary);
+  opacity: 1;
+}
+
+.glass-input:hover {
+  border-color: rgba(16, 185, 129, 0.55);
+}
+
+.glass-input:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+}
+
+.grid-2 > *,
+.input-wrapper,
+.input-group {
+  min-width: 0;
+}
+
 /* Utilities */
 .glass-panel {
   background: var(--glass-bg);
@@ -272,3 +322,11 @@ input, textarea {
 .gap-6 { gap: 1.5rem; }
 .w-full { width: 100%; }
 .h-full { height: 100%; }
+/* Route-level fallback shown while lazy-loaded pages are downloaded. */
+.route-loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  background: var(--bg-primary);
+}

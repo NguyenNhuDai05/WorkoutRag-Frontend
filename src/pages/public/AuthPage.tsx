@@ -1,85 +1,50 @@
-import React, { useState } from 'react';
+import type { FormEvent } from 'react';
 import { Activity, Mail, Lock, User, ArrowRight, AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import { authApi } from '../../api/authApi';
-import { getApiErrorMessage } from '../../api/client';
 import './AuthPage.css';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '@/context/LanguageContext';
+import { useAuthForm } from '@/features/auth/hooks/useAuthForm';
 
 export default function AuthPage() {
-  const [isLogin, setIsLogin] = useState(true);
-
-  // Form State
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-
-  // Request State
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-
   const navigate = useNavigate();
-  const { login } = useAuth();
   const { text } = useLanguage();
+  const {
+    isLogin,
+    username,
+    setUsername,
+    email,
+    setEmail,
+    password,
+    setPassword,
+    showPassword,
+    setShowPassword,
+    isLoading,
+    error,
+    success,
+    submit,
+    toggleMode,
+  } = useAuthForm({
+    messages: {
+      missingToken: text(
+        'Không nhận được mã xác thực từ máy chủ.',
+        'No authentication token received from the server.',
+      ),
+      registrationSuccess: text(
+        'Đăng ký thành công! Vui lòng đăng nhập.',
+        'Registration successful! Please log in.',
+      ),
+      requestError: text(
+        'Đã xảy ra lỗi. Vui lòng thử lại.',
+        'An error occurred. Please try again.',
+      ),
+    },
+    onAuthenticated: (role) =>
+      navigate(role === 'admin' ? '/admin' : '/dashboard', { replace: true }),
+  });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setSuccess(null);
-    setIsLoading(true);
-
-    try {
-      if (isLogin) {
-        // Handle Login
-        const response = await authApi.login({ username, password });
-        if (response.token) {
-          let hasCompleted = response.hasCompletedOnboarding;
-
-          // Fallback: check if the flag is stored inside the JWT claims
-          if (hasCompleted === undefined) {
-            try {
-              const payload = JSON.parse(atob(response.token.split('.')[1]));
-              if (payload.hasCompletedOnboarding !== undefined) {
-                hasCompleted = payload.hasCompletedOnboarding === 'true' || payload.hasCompletedOnboarding === true;
-              } else if (payload.HasCompletedOnboarding !== undefined) {
-                hasCompleted = payload.HasCompletedOnboarding === 'true' || payload.HasCompletedOnboarding === true;
-              }
-            } catch {
-              // AuthContext will use the JWT value when the claim can be decoded.
-            }
-          }
-
-          login(response.token, hasCompleted, response.role);
-          navigate(response.role === 'admin' ? '/admin' : '/dashboard', { replace: true });
-        } else {
-          setError(text('Không nhận được mã xác thực từ máy chủ', 'No authentication token received from the server'));
-        }
-      } else {
-        // Handle Register
-        const response = await authApi.register({ username, email, password });
-        // C# controller returns: new { message = "User registered...", userId = user.Id }
-        setSuccess(response.message || text('Đăng ký thành công! Vui lòng đăng nhập.', 'Registration successful! Please log in.'));
-
-        // Reset specific fields and switch to login view
-        setPassword('');
-        setIsLogin(true);
-      }
-    } catch (error: unknown) {
-      setError(getApiErrorMessage(error, text('Đã xảy ra lỗi. Vui lòng thử lại.', 'An error occurred. Please try again.')));
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const toggleMode = () => {
-    setIsLogin(!isLogin);
-    setError(null);
-    setSuccess(null);
-    setPassword('');
-    setShowPassword(false);
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    void submit();
   };
 
   return (
