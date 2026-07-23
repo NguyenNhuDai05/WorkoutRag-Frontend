@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Activity, Settings, History, Sparkles, TrendingUp, Loader2, X, LogOut, User, Shield } from 'lucide-react';
+import { Activity, Settings, History, Sparkles, TrendingUp, Loader2, X, LogOut, User, Shield, Search, SlidersHorizontal } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getWorkoutHistory, type WorkoutHistory, type WorkoutPlan } from '../api/workoutApi';
 import { normalizeWorkoutPlan } from '../api/types';
@@ -19,6 +19,8 @@ export default function DashboardPage() {
 
   const [selectedWorkoutId, setSelectedWorkoutId] = useState<string | null>(null);
   const [completedExercises, setCompletedExercises] = useState<Record<number, boolean>>({});
+  const [search, setSearch] = useState('');
+  const [dateFilter, setDateFilter] = useState<'all'|'week'|'month'>('all');
 
   //ADD THIS FUNCTION to handle ticking the checkboxes:
   const toggleExercise = (index: number) => {
@@ -72,6 +74,7 @@ export default function DashboardPage() {
       return acc + (parsed?.exercises?.length || 0);
     }, 0);
   };
+  const visibleHistory = historyItems.filter((item) => { const plan = parseWorkoutJson(item.generatedJson); const matches = !search || plan?.workoutName.toLowerCase().includes(search.toLowerCase()); const days = dateFilter === 'week' ? 7 : dateFilter === 'month' ? 30 : Infinity; return matches && (days === Infinity || Date.now() - new Date(item.date).getTime() <= days * 86400000); });
 
   return (
     <div className="dashboard-layout">
@@ -94,7 +97,7 @@ export default function DashboardPage() {
               <History size={20} />
               <span className="nav-text">{text('Lịch sử', 'History')}</span>
             </button>
-            <Link to="/onboarding" className="nav-item">
+            <Link to="/profile" className="nav-item">
               <User size={20} />
               <span className="nav-text">{text('Hồ sơ vận động viên', 'Athlete profile')}</span>
             </Link>
@@ -173,7 +176,7 @@ export default function DashboardPage() {
           <div className="history-section glass-panel">
             <div className="section-header">
               <h2>{text('Các buổi tập gần đây', 'Recent workouts')}</h2>
-              <button className="btn-secondary small">{text('Xem tất cả', 'View all')}</button>
+              <div className="history-filters"><div className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search workouts..."/></div><SlidersHorizontal size={16}/><select value={dateFilter} onChange={e=>setDateFilter(e.target.value as typeof dateFilter)}><option value="all">All time</option><option value="week">7 days</option><option value="month">30 days</option></select></div>
             </div>
 
             <div className="history-list">
@@ -190,7 +193,7 @@ export default function DashboardPage() {
                   {text('Chưa có bài tập nào. Hãy tạo bài tập đầu tiên!', 'No workouts yet. Generate your first one!')}
                 </div>
               ) : (
-                historyItems.map((item) => {
+                visibleHistory.map((item) => {
                   const { day, month } = formatWorkoutDate(item.date);
                   const parsedWorkout = parseWorkoutJson(item.generatedJson);
                   const workoutName = parsedWorkout?.workoutName || text('Bài tập chưa xác định', 'Unknown workout');

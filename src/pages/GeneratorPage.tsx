@@ -1,18 +1,34 @@
-import React, { useState } from 'react';
-import { Send, Loader2, Sparkles, Brain, ArrowLeft, CheckCircle, RefreshCcw, AlertTriangle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Send, Loader2, Sparkles, Brain, ArrowLeft, CheckCircle, RefreshCcw, AlertTriangle, UserRound } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import NavBar from '../components/NavBar';
 import { generateWorkout, saveWorkout, type WorkoutPlan } from '../api/workoutApi';
 import { getApiErrorMessage } from '../api/client';
 import './GeneratorPage.css';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
+
+const getSavedDraft = (): { goal: string; equipment: string } => {
+  try {
+    const draft = localStorage.getItem('workout_generator_draft');
+    if (draft) {
+      const value = JSON.parse(draft) as { goal?: string; equipment?: string };
+      return { goal: value.goal ?? '', equipment: value.equipment ?? '' };
+    }
+  } catch {
+    // Ignore an invalid local draft.
+  }
+  return { goal: '', equipment: '' };
+};
 
 export default function GeneratorPage() {
   const navigate = useNavigate();
   const { text } = useLanguage();
+  const { hasCompletedOnboarding } = useAuth();
   const [isGenerating, setIsGenerating] = useState(false);
-  const [goal, setGoal] = useState('');
-  const [equipment, setEquipment] = useState('');
+  const [savedDraft] = useState(getSavedDraft);
+  const [goal, setGoal] = useState(savedDraft.goal);
+  const [equipment, setEquipment] = useState(savedDraft.equipment);
   const [workoutResult, setWorkoutResult] = useState<WorkoutPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [hasGenerated, setHasGenerated] = useState(false);
@@ -20,9 +36,11 @@ export default function GeneratorPage() {
   // Feedback state
   const [isAdjusting, setIsAdjusting] = useState(false);
   const [feedback, setFeedback] = useState('');
+  useEffect(() => { localStorage.setItem('workout_generator_draft', JSON.stringify({ goal, equipment })); }, [goal, equipment]);
 
   const handleGenerate = async (e?: React.FormEvent, isAdjustment: boolean = false) => {
     if (e) e.preventDefault();
+    if (!hasCompletedOnboarding) return;
     if (!goal) return;
 
     setIsGenerating(true);
@@ -47,6 +65,7 @@ export default function GeneratorPage() {
 
       const response = await generateWorkout(requestPayload);
       setWorkoutResult(response);
+      localStorage.removeItem('workout_generator_draft');
       setHasGenerated(true);
       setIsAdjusting(false);
       setFeedback(''); // Clear feedback after successful adjustment
@@ -75,6 +94,34 @@ export default function GeneratorPage() {
   return (
     <div className="generator-page">
       <NavBar />
+
+      {!hasCompletedOnboarding && (
+        <div className="profile-required-overlay" role="dialog" aria-modal="true" aria-labelledby="profile-required-title">
+          <div className="profile-required-modal glass-panel animate-slide-up">
+            <div className="profile-required-icon">
+              <UserRound size={32} />
+            </div>
+            <h2 id="profile-required-title">
+              {text('Vui lòng hoàn thiện hồ sơ vận động viên', 'Complete your athlete profile')}
+            </h2>
+            <p>
+              {text(
+                'Bạn cần điền đầy đủ thông tin hồ sơ và hoàn thành đánh giá thể lực trước khi có thể tạo workout.',
+                'You need to complete your profile and fitness assessment before generating a workout.'
+              )}
+            </p>
+            <div className="profile-required-actions">
+              <button className="btn-primary" onClick={() => navigate('/profile')}>
+                <UserRound size={18} />
+                {text('Điền thông tin hồ sơ', 'Complete profile')}
+              </button>
+              <button className="btn-secondary" onClick={() => navigate('/dashboard')}>
+                {text('Quay lại', 'Go back')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <main className="generator-container animate-fade-in">
         <header className="generator-header">

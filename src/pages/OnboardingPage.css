@@ -41,6 +41,90 @@
   margin-top: 0;
 }
 
+.legacy-profile-form {
+  display: none;
+}
+
+.profile-summary {
+  margin-bottom: 2rem;
+  padding: 1.1rem;
+  border: 1px solid rgba(16,185,129,0.3);
+  border-radius: 12px;
+  background: rgba(16,185,129,0.06);
+}
+
+.profile-summary-incomplete {
+  border-color: rgba(245,158,11,0.4);
+  background: rgba(245,158,11,0.07);
+}
+
+.profile-summary-heading,
+.profile-summary-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.profile-summary-heading {
+  justify-content: space-between;
+}
+
+.profile-summary-title {
+  color: var(--accent-primary);
+}
+
+.profile-summary-title h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1rem;
+}
+
+.profile-summary-title p {
+  margin: 0.25rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.profile-edit-button {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.4rem;
+  padding: 0.55rem 0.75rem;
+}
+
+.profile-summary-values {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.profile-summary-values span {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.65rem;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.04);
+}
+
+.profile-summary-values small {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+.profile-summary-values strong {
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.profile-incomplete-message {
+  margin: 1rem 0 0;
+  color: #f59e0b;
+  font-size: 0.85rem;
+}
+
 .grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -106,4 +190,71 @@
   margin-bottom: 1.5rem;
   text-align: center;
   font-size: 0.9rem;
+}
+
+.assessment-help {
+  margin: -0.35rem 0 1rem;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.mobility-assessment {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.mobility-question {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) auto auto;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.03);
+}
+
+.mobility-question legend {
+  display: contents;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.mobility-question label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mobility-question input {
+  accent-color: var(--accent-primary);
+}
+
+@media (max-width: 560px) {
+  .profile-summary-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .profile-summary-values {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .grid-2,
+  .checkbox-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mobility-question {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mobility-question legend {
+    grid-column: 1 / -1;
+    display: block;
+  }
 }

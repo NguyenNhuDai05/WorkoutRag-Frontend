@@ -4,15 +4,60 @@ import { onboardingApi } from '../api/onboardingApi';
 import { userApi } from '../api/userApi';
 import { getApiErrorMessage } from '../api/client';
 import type { LifestyleRequest } from '../api/types';
-import { Activity, ArrowRight, ArrowLeft, Loader2, CheckCircle2, Save, RefreshCw } from 'lucide-react';
+import { Activity, ArrowRight, ArrowLeft, Loader2, CheckCircle2, Pencil, RefreshCw, Save, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './OnboardingPage.css';
 import { useLanguage } from '../context/LanguageContext';
 
+type BenchmarkFormState = {
+  pushUpsMax: number;
+  pullUpsMax: number;
+  broadJumpCm: number | '';
+  plankHoldSeconds: number;
+  squatReps: number;
+  oneKmRunTimeSeconds: number | '';
+  canDeepSquat: boolean | null;
+  canTouchToes: boolean | null;
+  canPerformWallSlide: boolean | null;
+  canReachHandsBehindBack: boolean | null;
+  averageSleepHours: number | '';
+  stressLevel: number | '';
+};
+
+const emptyBenchmark: BenchmarkFormState = {
+  pushUpsMax: 20,
+  pullUpsMax: 5,
+  broadJumpCm: '',
+  plankHoldSeconds: 60,
+  squatReps: 30,
+  oneKmRunTimeSeconds: '',
+  canDeepSquat: null,
+  canTouchToes: null,
+  canPerformWallSlide: null,
+  canReachHandsBehindBack: null,
+  averageSleepHours: '',
+  stressLevel: '',
+};
+
+const getBenchmarkStorageKey = (username: string | null) =>
+  `workoutrag_benchmark_${username ?? 'current-user'}`;
+
+const loadSavedBenchmark = (username: string | null): BenchmarkFormState => {
+  try {
+    const saved = localStorage.getItem(getBenchmarkStorageKey(username));
+    if (saved) {
+      return { ...emptyBenchmark, ...JSON.parse(saved) as Partial<BenchmarkFormState> };
+    }
+  } catch {
+    // Ignore invalid locally stored assessment data.
+  }
+  return { ...emptyBenchmark };
+};
+
 export default function OnboardingPage() {
   const navigate = useNavigate();
   const { text } = useLanguage();
-  const { setHasCompletedOnboarding } = useAuth();
+  const { username, setHasCompletedOnboarding } = useAuth();
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
@@ -22,27 +67,19 @@ export default function OnboardingPage() {
 
   // --- PROFILE STATE (stored in DB) ---
   const [profile, setProfile] = useState({
-    age: 30,
-    weightKg: 75,
-    heightCm: 175,
-    gender: 'Male',
+    age: null as number | null,
+    weightKg: null as number | null,
+    heightCm: null as number | null,
+    gender: null as string | null,
   });
+  const profileComplete =
+    profile.age !== null &&
+    profile.weightKg !== null &&
+    profile.heightCm !== null &&
+    Boolean(profile.gender);
 
   // --- BENCHMARK STATE (used only for calculation) ---
-  const [benchmark, setBenchmark] = useState({
-    pushUpsMax: 20,
-    pullUpsMax: 5,
-    broadJumpCm: 150,
-    plankHoldSeconds: 60,
-    squatReps: 30,
-    oneKmRunTimeSeconds: 360,
-    canDeepSquat: true,
-    canTouchToes: false,
-    canPerformWallSlide: true,
-    canReachHandsBehindBack: false,
-    averageSleepHours: 7,
-    stressLevel: 5
-  });
+  const [benchmark, setBenchmark] = useState<BenchmarkFormState>(() => loadSavedBenchmark(username));
 
   // --- LIFESTYLE STATE ---
   const [lifestyle, setLifestyle] = useState<LifestyleRequest>({
@@ -59,13 +96,12 @@ export default function OnboardingPage() {
       try {
         const data = await userApi.getProfile();
         if (data) {
-          setProfile(prev => ({
-            ...prev,
-            age: data.age ?? prev.age,
-            weightKg: data.weightKg ?? prev.weightKg,
-            heightCm: data.heightCm ?? prev.heightCm,
-            gender: data.gender ?? prev.gender,
-          }));
+          setProfile({
+            age: data.age,
+            weightKg: data.weightKg,
+            heightCm: data.heightCm,
+            gender: data.gender,
+          });
           setCurrentAthleticLevel(data.athleticLevel ?? null);
 
           const lp = data.lifestyleProfile;
@@ -88,16 +124,20 @@ export default function OnboardingPage() {
     loadProfile();
   }, []);
 
+  useEffect(() => {
+    localStorage.setItem(getBenchmarkStorageKey(username), JSON.stringify(benchmark));
+  }, [benchmark, username]);
+
   // Save basic profile fields (age, weight, height) to DB
   const handleSaveProfile = async () => {
     setIsSavingProfile(true);
     setError(null);
     try {
       await userApi.updateProfile({
-        age: profile.age,
-        weightKg: profile.weightKg,
-        heightCm: profile.heightCm,
-        gender: profile.gender,
+        age: profile.age!,
+        weightKg: profile.weightKg!,
+        heightCm: profile.heightCm!,
+        gender: profile.gender!,
       });
       setProfileSaved(true);
       setTimeout(() => setProfileSaved(false), 2500);
@@ -111,16 +151,44 @@ export default function OnboardingPage() {
   // Submit all benchmark fields to recalculate athletic level
   const handleBenchmarkSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!profileComplete) {
+      setError('Vui lòng hoàn thiện hồ sơ vận động viên trước khi thực hiện đánh giá.');
+      return;
+    }
+    const mobilityAnswers = [
+      benchmark.canDeepSquat,
+      benchmark.canTouchToes,
+      benchmark.canPerformWallSlide,
+      benchmark.canReachHandsBehindBack,
+    ];
+    if (
+      benchmark.broadJumpCm === '' ||
+      benchmark.oneKmRunTimeSeconds === '' ||
+      benchmark.averageSleepHours === '' ||
+      benchmark.stressLevel === '' ||
+      mobilityAnswers.some(answer => answer === null)
+    ) {
+      setError('Vui lòng nhập đầy đủ tất cả chỉ số đánh giá thể lực.');
+      return;
+    }
     setIsSubmitting(true);
     setError(null);
     try {
       // Merge profile fields with benchmark for the calculation request
       const result = await onboardingApi.submitBenchmark({
         ...benchmark,
-        age: profile.age,
-        weightKg: profile.weightKg,
-        heightCm: profile.heightCm,
-        gender: profile.gender,
+        broadJumpCm: Number(benchmark.broadJumpCm),
+        oneKmRunTimeSeconds: Number(benchmark.oneKmRunTimeSeconds),
+        averageSleepHours: Number(benchmark.averageSleepHours),
+        stressLevel: Number(benchmark.stressLevel),
+        canDeepSquat: benchmark.canDeepSquat === true,
+        canTouchToes: benchmark.canTouchToes === true,
+        canPerformWallSlide: benchmark.canPerformWallSlide === true,
+        canReachHandsBehindBack: benchmark.canReachHandsBehindBack === true,
+        age: profile.age!,
+        weightKg: profile.weightKg!,
+        heightCm: profile.heightCm!,
+        gender: profile.gender!,
       });
       setCurrentAthleticLevel(result.assessment?.level ?? currentAthleticLevel);
       setStep(2);
@@ -175,7 +243,33 @@ export default function OnboardingPage() {
             <div className="onboarding-form">
 
               {/* ── SECTION 1: User Profile ── */}
-              <div style={{ marginBottom: '2rem', paddingBottom: '2rem', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+              <section className={`profile-summary ${profileComplete ? '' : 'profile-summary-incomplete'}`}>
+                <div className="profile-summary-heading">
+                  <div className="profile-summary-title">
+                    <UserRound size={22} />
+                    <div>
+                      <h3>{text('Thông tin từ hồ sơ vận động viên', 'Athlete profile information')}</h3>
+                      <p>{text('Tuổi và giới tính được dùng để tính điểm phù hợp.', 'Age and gender are used to calculate an appropriate score.')}</p>
+                    </div>
+                  </div>
+                  <button type="button" className="btn-secondary profile-edit-button" onClick={() => navigate('/profile')}>
+                    <Pencil size={15} />
+                    {text('Chỉnh sửa hồ sơ', 'Edit profile')}
+                  </button>
+                </div>
+                {profileComplete ? (
+                  <div className="profile-summary-values">
+                    <span><small>{text('Tuổi', 'Age')}</small><strong>{profile.age}</strong></span>
+                    <span><small>{text('Giới tính', 'Gender')}</small><strong>{profile.gender === 'Female' ? text('Nữ', 'Female') : text('Nam', 'Male')}</strong></span>
+                    <span><small>{text('Cân nặng', 'Weight')}</small><strong>{profile.weightKg} kg</strong></span>
+                    <span><small>{text('Chiều cao', 'Height')}</small><strong>{profile.heightCm} cm</strong></span>
+                  </div>
+                ) : (
+                  <p className="profile-incomplete-message">{text('Hồ sơ chưa đầy đủ. Vui lòng cập nhật hồ sơ trước khi làm bài đánh giá.', 'Your profile is incomplete. Complete it before taking the assessment.')}</p>
+                )}
+              </section>
+
+              <div className="legacy-profile-form" style={{ marginBottom: '2rem', paddingBottom: '2rem', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                   <h3 style={{ margin: 0 }}>{text('Hồ sơ của bạn', 'Your profile')}</h3>
                   <button
@@ -198,22 +292,22 @@ export default function OnboardingPage() {
                 <div className="grid-2">
                   <div className="form-group">
                     <label>{text('Tuổi', 'Age')}</label>
-                    <input type="number" value={profile.age} onChange={e => setProfile({ ...profile, age: parseInt(e.target.value) })} className="glass-input" />
+                    <input type="number" value={profile.age ?? ''} onChange={e => setProfile({ ...profile, age: parseInt(e.target.value) })} className="glass-input" />
                   </div>
                   <div className="form-group">
                     <label>{text('Giới tính', 'Gender')}</label>
-                    <select value={profile.gender} onChange={e => setProfile({ ...profile, gender: e.target.value })} className="glass-input">
+                    <select value={profile.gender ?? ''} onChange={e => setProfile({ ...profile, gender: e.target.value })} className="glass-input">
                       <option value="Male">{text('Nam', 'Male')}</option>
                       <option value="Female">{text('Nữ', 'Female')}</option>
                     </select>
                   </div>
                   <div className="form-group">
                     <label>{text('Cân nặng (kg)', 'Weight (kg)')}</label>
-                    <input type="number" value={profile.weightKg} onChange={e => setProfile({ ...profile, weightKg: parseFloat(e.target.value) })} className="glass-input" />
+                    <input type="number" value={profile.weightKg ?? ''} onChange={e => setProfile({ ...profile, weightKg: parseFloat(e.target.value) })} className="glass-input" />
                   </div>
                   <div className="form-group">
                     <label>{text('Chiều cao (cm)', 'Height (cm)')}</label>
-                    <input type="number" value={profile.heightCm} onChange={e => setProfile({ ...profile, heightCm: parseFloat(e.target.value) })} className="glass-input" />
+                    <input type="number" value={profile.heightCm ?? ''} onChange={e => setProfile({ ...profile, heightCm: parseFloat(e.target.value) })} className="glass-input" />
                   </div>
                 </div>
               </div>
@@ -255,6 +349,39 @@ export default function OnboardingPage() {
                     <label>{text('Số lần squat', 'Squat reps')}</label>
                     <input type="number" value={benchmark.squatReps} onChange={e => setBenchmark({ ...benchmark, squatReps: parseInt(e.target.value) })} className="glass-input" required />
                   </div>
+                  <div className="form-group">
+                    <label>{text('Bật xa tại chỗ (cm)', 'Standing broad jump (cm)')}</label>
+                    <input type="number" min="0" value={benchmark.broadJumpCm} onChange={e => setBenchmark({ ...benchmark, broadJumpCm: e.target.value === '' ? '' : Number(e.target.value) })} className="glass-input" placeholder={text('Nhập khoảng cách bật xa', 'Enter jump distance')} required />
+                  </div>
+                  <div className="form-group">
+                    <label>{text('Thời gian chạy 1 km (giây)', '1 km run time (seconds)')}</label>
+                    <input type="number" min="1" value={benchmark.oneKmRunTimeSeconds} onChange={e => setBenchmark({ ...benchmark, oneKmRunTimeSeconds: e.target.value === '' ? '' : Number(e.target.value) })} className="glass-input" placeholder={text('Ví dụ: 360 = 6 phút', 'Example: 360 = 6 minutes')} required />
+                  </div>
+                  <div className="form-group">
+                    <label>{text('Số giờ ngủ trung bình mỗi đêm', 'Average sleep hours per night')}</label>
+                    <input type="number" min="0" max="24" step="0.5" value={benchmark.averageSleepHours} onChange={e => setBenchmark({ ...benchmark, averageSleepHours: e.target.value === '' ? '' : Number(e.target.value) })} className="glass-input" placeholder={text('Nhập số giờ ngủ', 'Enter sleep hours')} required />
+                  </div>
+                  <div className="form-group">
+                    <label>{text('Mức độ căng thẳng (1–10)', 'Stress level (1–10)')}</label>
+                    <input type="number" min="1" max="10" value={benchmark.stressLevel} onChange={e => setBenchmark({ ...benchmark, stressLevel: e.target.value === '' ? '' : Number(e.target.value) })} className="glass-input" placeholder={text('1 = rất thấp, 10 = rất cao', '1 = very low, 10 = very high')} required />
+                  </div>
+                </div>
+
+                <h3>{text('Kiểm tra độ linh hoạt', 'Mobility assessment')}</h3>
+                <p className="assessment-help">{text('Chọn Đạt hoặc Không đạt cho từng động tác.', 'Choose Pass or Not passed for each movement.')}</p>
+                <div className="mobility-assessment">
+                  {([
+                    ['canDeepSquat', 'Deep squat', 'Deep squat'],
+                    ['canTouchToes', 'Chạm ngón chân', 'Touch toes'],
+                    ['canPerformWallSlide', 'Wall slide', 'Wall slide'],
+                    ['canReachHandsBehindBack', 'Chạm hai tay sau lưng', 'Reach hands behind back'],
+                  ] as const).map(([field, viLabel, enLabel]) => (
+                    <fieldset className="mobility-question" key={field}>
+                      <legend>{text(viLabel, enLabel)}</legend>
+                      <label><input type="radio" name={field} checked={benchmark[field] === true} onChange={() => setBenchmark({ ...benchmark, [field]: true })} required />{text('Đạt', 'Pass')}</label>
+                      <label><input type="radio" name={field} checked={benchmark[field] === false} onChange={() => setBenchmark({ ...benchmark, [field]: false })} required />{text('Không đạt', 'Not passed')}</label>
+                    </fieldset>
+                  ))}
                 </div>
 
                 <div className="form-actions mt-4">
