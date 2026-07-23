@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ModernSelect from './ModernSelect';
 
 interface WorkoutFormProps {
     onSubmit: (prompt: string, equipment: string) => void;
@@ -31,7 +32,7 @@ export default function WorkoutForm({ onSubmit, isLoading }: WorkoutFormProps) {
 
             <div className="input-group">
                 <label htmlFor="equipment">Thiết bị hiện có</label>
-                <select
+                <ModernSelect
                     id="equipment"
                     value={equipment}
                     onChange={(e) => setEquipment(e.target.value)}
@@ -40,7 +41,7 @@ export default function WorkoutForm({ onSubmit, isLoading }: WorkoutFormProps) {
                     <option value="Box">Hộp tập</option>
                     <option value="Bodyweight">Trọng lượng cơ thể</option>
                     <option value="Dumbbells">Tạ đơn</option>
-                </select>
+                </ModernSelect>
             </div>
 
             <button type="submit" disabled={isLoading} className="generate-btn">

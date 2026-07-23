@@ -8,6 +8,7 @@ import { Activity, ArrowRight, ArrowLeft, Loader2, CheckCircle2, Pencil, Refresh
 import { useAuth } from '../context/AuthContext';
 import './OnboardingPage.css';
 import { useLanguage } from '../context/LanguageContext';
+import ModernSelect from '../components/ModernSelect';
 
 type BenchmarkFormState = {
   pushUpsMax: number;
@@ -296,10 +297,10 @@ export default function OnboardingPage() {
                   </div>
                   <div className="form-group">
                     <label>{text('Giới tính', 'Gender')}</label>
-                    <select value={profile.gender ?? ''} onChange={e => setProfile({ ...profile, gender: e.target.value })} className="glass-input">
+                    <ModernSelect value={profile.gender ?? ''} onChange={e => setProfile({ ...profile, gender: e.target.value })}>
                       <option value="Male">{text('Nam', 'Male')}</option>
                       <option value="Female">{text('Nữ', 'Female')}</option>
-                    </select>
+                    </ModernSelect>
                   </div>
                   <div className="form-group">
                     <label>{text('Cân nặng (kg)', 'Weight (kg)')}</label>
@@ -399,7 +400,7 @@ export default function OnboardingPage() {
 
               <div className="form-group mb-4">
                 <label>{text('Nghề nghiệp chính', 'Primary occupation')}</label>
-                <select value={lifestyle.occupation} onChange={e => setLifestyle({ ...lifestyle, occupation: e.target.value })} className="glass-input">
+                <ModernSelect value={lifestyle.occupation} onChange={e => setLifestyle({ ...lifestyle, occupation: e.target.value })}>
                   <option value="DeskWorker">{text('Nhân viên văn phòng', 'Desk worker')}</option>
                   <option value="DeliveryDriver">{text('Tài xế giao hàng', 'Delivery driver')}</option>
                   <option value="ConstructionWorker">{text('Công nhân xây dựng', 'Construction worker')}</option>
@@ -408,7 +409,7 @@ export default function OnboardingPage() {
                   <option value="HealthcareWorker">{text('Nhân viên y tế', 'Healthcare worker')}</option>
                   <option value="Student">{text('Học sinh / Sinh viên', 'Student')}</option>
                   <option value="Other">{text('Khác', 'Other')}</option>
-                </select>
+                </ModernSelect>
               </div>
 
               <div className="grid-2">
