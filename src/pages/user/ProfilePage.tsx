@@ -1,19 +1,18 @@
-import { type FormEvent } from 'react';
-import { Activity, ArrowLeft, Loader2, Save } from 'lucide-react';
-import { Link } from 'react-router-dom';
-
-import ModernSelect from '@/components/ModernSelect';
-import { useProfile } from '@/features/profile/hooks/useProfile';
-import type { ProfileForm } from '@/features/profile/model/profileForm';
-
-import './ProfilePage.css';
+import { type FormEvent } from "react";
+import { Activity, ArrowLeft, Loader2, Save } from "lucide-react";
+import { Link } from "react-router-dom";
+import "./ProfilePage.css";
+import ModernSelect from "@/components/ModernSelect";
+import { useProfile } from "@/features/profile/hooks/useProfile";
+import type { ProfileForm } from "@/features/profile/model/profileForm";
+import { useLanguage } from "@/context/LanguageContext";
 
 const numberFields: Array<
-  [keyof Pick<ProfileForm, 'age' | 'weightKg' | 'heightCm'>, string]
+  [keyof Pick<ProfileForm, "age" | "weightKg" | "heightCm">, string, "number"]
 > = [
-  ['age', 'Tuổi'],
-  ['weightKg', 'Cân nặng (kg)'],
-  ['heightCm', 'Chiều cao (cm)'],
+  ["age", "Tuổi", "number"],
+  ["weightKg", "Cân nặng (kg)", "number"],
+  ["heightCm", "Chiều cao (cm)", "number"],
 ];
 
 export default function ProfilePage() {
@@ -26,6 +25,8 @@ export default function ProfilePage() {
     updateField,
     saveProfile,
   } = useProfile();
+
+  const { text } = useLanguage();
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -43,14 +44,15 @@ export default function ProfilePage() {
   return (
     <div className="profile-page">
       <Link to="/dashboard" className="back-link">
-        <ArrowLeft size={16} /> Quay lại bảng điều khiển
+        <ArrowLeft size={16} />{" "}
+        {text("Quay lại bảng điều khiển", "Back to dashboard")}
       </Link>
 
       <div className="profile-card glass-panel">
         <div className="profile-heading">
           <Activity size={32} />
           <div>
-            <h1>Hồ sơ vận động viên</h1>
+            <h1>{text("Hồ sơ vận động viên", "Athlete profile")}</h1>
             <p>
               {profile?.username} · {profile?.email}
             </p>
@@ -58,9 +60,9 @@ export default function ProfilePage() {
         </div>
 
         <form onSubmit={handleSubmit} className="profile-form">
-          {numberFields.map(([key, label]) => (
+          {numberFields.map(([key, viLabel, enLabel]) => (
             <label key={key}>
-              {label}
+              {text(viLabel, enLabel)}
               <input
                 className="glass-input"
                 type="number"
@@ -71,36 +73,36 @@ export default function ProfilePage() {
           ))}
 
           <label>
-            Giới tính
+            {text("Giới tính", "Gender")}
             <ModernSelect
               value={form.gender}
-              onChange={(event) => updateField('gender', event.target.value)}
-              aria-label="Giới tính"
+              onChange={(event) => updateField("gender", event.target.value)}
+              aria-label={text("Giới tính", "Gender")}
             >
-              <option value="">Chưa chọn</option>
-              <option value="Male">Nam</option>
-              <option value="Female">Nữ</option>
+              <option value="">{text("Chưa chọn", "Not selected")}</option>
+              <option value="Male">{text("Nam", "Male")}</option>
+              <option value="Female">{text("Nữ", "Female")}</option>
             </ModernSelect>
           </label>
 
           <button className="btn-primary" disabled={isSaving}>
             {isSaving ? <Loader2 className="spinner" /> : <Save size={18} />}
-            Lưu thay đổi
+            {text("Lưu thay đổi", "Save changes")}
           </button>
           {message && <p className="profile-message">{message}</p>}
         </form>
 
         <div className="profile-stats">
           <span>
-            Trình độ: <b>{profile?.athleticLevel || 'Chưa đánh giá'}</b>
-          </span>
-          <span>
-            Nhu cầu: <b>{profile?.computedBiomechanicalNeeds?.length || 0}</b>
+            {text("Trình độ", "Level")}:{" "}
+            <b>
+              {profile?.athleticLevel || text("Chưa đánh giá", "Not assessed")}
+            </b>
           </span>
         </div>
 
         <Link to="/onboarding" className="btn-secondary">
-          Cập nhật đánh giá thể lực
+          {text("Cập nhật đánh giá thể lực", "Update fitness assessment")}
         </Link>
       </div>
     </div>

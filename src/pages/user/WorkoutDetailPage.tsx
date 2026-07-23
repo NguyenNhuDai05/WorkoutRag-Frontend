@@ -1,13 +1,14 @@
-import { ArrowLeft, CheckCircle2, Circle, Loader2 } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
 
 import { useWorkoutDetail } from '@/features/workout/hooks/useWorkoutDetail';
-
 import './WorkoutDetailPage.css';
-
+import { ArrowLeft, CheckCircle2, Circle, Loader2 } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import { useLanguage } from "../../context/LanguageContext";
+import "./WorkoutDetailPage.css";
 export default function WorkoutDetailPage() {
+  const { text } = useLanguage();
   const { id } = useParams();
-  const { plan, progress, isLoading, errorMessage, toggleExercise } =
+  const { plan, progress, isLoading, toggleExercise } =
     useWorkoutDetail(id);
 
   if (isLoading) {
@@ -21,8 +22,8 @@ export default function WorkoutDetailPage() {
   if (!plan) {
     return (
       <div className="detail-page">
-        <p>{errorMessage || 'Không tìm thấy buổi tập.'}</p>
-        <Link to="/dashboard">Quay lại</Link>
+        <p>{text("Không tìm thấy buổi tập.", "Workout not found.")}</p>
+        <Link to="/dashboard">{text("Quay lại", "Go back")}</Link>
       </div>
     );
   }
@@ -30,13 +31,14 @@ export default function WorkoutDetailPage() {
   return (
     <div className="detail-page">
       <Link to="/dashboard" className="back-link">
-        <ArrowLeft size={16} /> Lịch sử workout
+        <ArrowLeft size={16} /> {text("Lịch sử workout", "Workout history")}
       </Link>
 
       <div className="detail-card glass-panel">
         <h1>{plan.workoutName}</h1>
         <p className="text-secondary">
-          {plan.goal || 'Giáo án cá nhân hóa'} · {plan.exercises.length} bài tập
+          {plan.goal || text("Giáo án cá nhân hóa", "Personalized plan")} ·{" "}
+          {plan.exercises.length} {text("bài tập", "exercises")}
         </p>
 
         <div className="detail-list">
