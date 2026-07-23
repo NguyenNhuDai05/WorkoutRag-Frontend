@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { onboardingApi } from '../api/onboardingApi';
-import { userApi } from '../api/userApi';
-import { getApiErrorMessage } from '../api/client';
-import type { FitnessAssessmentResult, LifestyleRequest } from '../api/types';
+import { onboardingApi } from '../../api/onboardingApi';
+import { userApi } from '../../api/userApi';
+import { getApiErrorMessage } from '../../api/client';
+import type { FitnessAssessmentResult, LifestyleRequest } from '../../api/types';
 import { Activity, ArrowRight, ArrowLeft, Loader2, CheckCircle2, Pencil, RefreshCw, Save, UserRound } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 import './OnboardingPage.css';
-import { useLanguage } from '../context/LanguageContext';
-import ModernSelect from '../components/ModernSelect';
+import { useLanguage } from '../../context/LanguageContext';
+import ModernSelect from '../../components/ModernSelect';
 
 type BenchmarkFormState = {
   pushUpsMax: number;

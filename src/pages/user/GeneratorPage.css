@@ -1,3 +1,4 @@
+/* User workout generator styles */
 .generator-page {
   min-height: 100vh;
   padding-top: 80px; /* offset for fixed navbar */
@@ -371,6 +372,12 @@
 .retry-btn:hover {
   background: rgba(239, 68, 68, 0.4);
   transform: scale(1.05);
+}
+
+.equipment-field-help {
+  color: var(--text-tertiary);
+  font-size: 0.7rem;
+  line-height: 1.45;
 }
 
 .profile-required-overlay {

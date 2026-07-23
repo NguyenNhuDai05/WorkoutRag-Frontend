@@ -1,9 +1,9 @@
 import { Activity, ArrowLeft, Check, Globe2, Moon, Sun } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useLanguage, type Language } from '../context/LanguageContext';
+import { useLanguage, type Language } from '../../context/LanguageContext';
 import './SettingsPage.css';
-import { useTheme, type Theme } from '../context/ThemeContext';
-import { useAuth } from '../context/AuthContext';
+import { useTheme, type Theme } from '../../context/ThemeContext';
+import { useAuth } from '../../context/AuthContext';
 
 const languageOptions: Array<{ value: Language; label: string; description: string }> = [
   { value: 'vi', label: 'Tiếng Việt', description: 'Hiển thị giao diện bằng tiếng Việt' },

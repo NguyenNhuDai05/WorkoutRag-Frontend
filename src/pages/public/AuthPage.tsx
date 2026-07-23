@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Activity, Mail, Lock, User, ArrowRight, AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { authApi } from '../api/authApi';
-import { getApiErrorMessage } from '../api/client';
+import { useAuth } from '../../context/AuthContext';
+import { authApi } from '../../api/authApi';
+import { getApiErrorMessage } from '../../api/client';
 import './AuthPage.css';
-import { useLanguage } from '../context/LanguageContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);

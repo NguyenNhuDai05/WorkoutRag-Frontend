@@ -1,3 +1,4 @@
+/* Admin-only page styles */
 .admin-page {
   height: 100vh;
   display: grid;
@@ -5,7 +6,11 @@
   overflow: hidden;
   color: var(--text-primary);
   background:
-    radial-gradient(circle at 10% 0%, rgba(16,185,129,0.06), transparent 24rem),
+    radial-gradient(
+      circle at 10% 0%,
+      rgba(16, 185, 129, 0.06),
+      transparent 24rem
+    ),
     var(--bg-primary);
 }
 
@@ -65,17 +70,20 @@
   color: var(--text-secondary);
   font-size: 0.78rem;
   text-align: left;
-  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease;
 }
 
 .admin-side-nav button:hover,
 .admin-sidebar-footer button:hover {
   color: var(--text-primary);
-  background: rgba(255,255,255,0.04);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .admin-side-nav button.active {
-  border-color: rgba(16,185,129,0.28);
+  border-color: rgba(16, 185, 129, 0.28);
   color: var(--accent-primary);
   background: var(--accent-light);
 }
@@ -90,14 +98,14 @@
   padding: 0.12rem 0.35rem;
   border-radius: 999px;
   color: var(--text-tertiary);
-  background: rgba(255,255,255,0.045);
+  background: rgba(255, 255, 255, 0.045);
   font-size: 0.62rem;
   text-align: center;
 }
 
 .admin-side-nav button.active small {
   color: var(--accent-primary);
-  background: rgba(16,185,129,0.14);
+  background: rgba(16, 185, 129, 0.14);
 }
 
 .admin-sidebar-footer {
@@ -114,7 +122,7 @@
 
 .admin-sidebar-footer .admin-logout:hover {
   color: #fca5a5;
-  background: rgba(239,68,68,0.09);
+  background: rgba(239, 68, 68, 0.09);
 }
 
 .admin-shell {
@@ -222,10 +230,10 @@
   flex: 0 0 auto;
   margin-bottom: 0.75rem;
   padding: 0.7rem 0.9rem;
-  border: 1px solid rgba(239,68,68,0.35);
+  border: 1px solid rgba(239, 68, 68, 0.35);
   border-radius: 9px;
   color: #f87171;
-  background: rgba(239,68,68,0.1);
+  background: rgba(239, 68, 68, 0.1);
 }
 
 .admin-tabs {
@@ -237,7 +245,7 @@
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
   overflow-x: auto;
-  background: rgba(255,255,255,0.02);
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .admin-tabs button {
@@ -252,16 +260,19 @@
   color: var(--text-secondary);
   font-size: 0.78rem;
   white-space: nowrap;
-  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .admin-tabs button:hover {
   color: var(--text-primary);
-  background: rgba(255,255,255,0.04);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .admin-tabs button.active {
-  border-color: rgba(16,185,129,0.28);
+  border-color: rgba(16, 185, 129, 0.28);
   color: var(--accent-primary);
   background: var(--accent-light);
 }
@@ -439,7 +450,7 @@
   justify-content: center;
   overflow: hidden;
   border-radius: 5px;
-  background: rgba(255,255,255,0.035);
+  background: rgba(255, 255, 255, 0.035);
 }
 
 .admin-weekly-chart i span {
@@ -447,7 +458,7 @@
   display: block;
   border-radius: 5px 5px 2px 2px;
   background: linear-gradient(180deg, #34d399, var(--accent-hover));
-  box-shadow: 0 0 12px rgba(16,185,129,0.18);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.18);
 }
 
 .admin-overview-insights {
@@ -469,12 +480,12 @@
 
 .admin-overview-insights article:nth-child(2) > span {
   color: #60a5fa;
-  background: rgba(59,130,246,0.12);
+  background: rgba(59, 130, 246, 0.12);
 }
 
 .admin-overview-insights article:nth-child(3) > span {
   color: #fbbf24;
-  background: rgba(245,158,11,0.12);
+  background: rgba(245, 158, 11, 0.12);
 }
 
 .admin-overview-insights strong {
@@ -528,7 +539,7 @@
 }
 
 .admin-card-heading button:hover {
-  background: rgba(16,185,129,0.22);
+  background: rgba(16, 185, 129, 0.22);
 }
 
 .admin-chart-list {
@@ -564,7 +575,7 @@
   height: 7px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(255,255,255,0.055);
+  background: rgba(255, 255, 255, 0.055);
 }
 
 .admin-chart-row i {
@@ -572,8 +583,12 @@
   display: block;
   min-width: 5px;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--accent-hover), var(--accent-primary));
-  box-shadow: 0 0 10px rgba(16,185,129,0.2);
+  background: linear-gradient(
+    90deg,
+    var(--accent-hover),
+    var(--accent-primary)
+  );
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
 }
 
 .admin-chart-row strong {
@@ -633,7 +648,7 @@
   border: 1px solid var(--border-subtle);
   border-radius: 7px;
   color: var(--text-secondary);
-  background: rgba(255,255,255,0.025);
+  background: rgba(255, 255, 255, 0.025);
   font-size: 0.64rem;
 }
 
@@ -668,7 +683,7 @@
   padding: 0.32rem 0.45rem;
   border-radius: 7px;
   color: var(--text-secondary);
-  background: rgba(255,255,255,0.025);
+  background: rgba(255, 255, 255, 0.025);
   font-size: 0.63rem;
 }
 
@@ -692,7 +707,7 @@
   gap: 0.55rem;
   padding: 0.5rem;
   border-radius: 8px;
-  background: rgba(255,255,255,0.025);
+  background: rgba(255, 255, 255, 0.025);
 }
 
 .admin-activity-avatar {
@@ -771,7 +786,7 @@
 .admin-form input:focus,
 .admin-form textarea:focus {
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(16,185,129,0.12);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
 }
 
 /* Users tab */
@@ -909,7 +924,7 @@
 }
 
 .admin-table-wrap tbody tr:hover {
-  background: rgba(255,255,255,0.025);
+  background: rgba(255, 255, 255, 0.025);
 }
 
 .admin-table-wrap td select {
@@ -944,32 +959,32 @@
 .admin-level-badge {
   display: inline-flex;
   padding: 0.28rem 0.5rem;
-  border: 1px solid rgba(59,130,246,0.2);
+  border: 1px solid rgba(59, 130, 246, 0.2);
   border-radius: 999px;
   color: #60a5fa;
-  background: rgba(59,130,246,0.08);
+  background: rgba(59, 130, 246, 0.08);
   font-size: 0.65rem;
   font-weight: 650;
 }
 
 .level-advanced,
 .level-elite {
-  border-color: rgba(168,85,247,0.22);
+  border-color: rgba(168, 85, 247, 0.22);
   color: #c084fc;
-  background: rgba(168,85,247,0.09);
+  background: rgba(168, 85, 247, 0.09);
 }
 
 .level-beginner,
 .level-untrained {
-  border-color: rgba(245,158,11,0.22);
+  border-color: rgba(245, 158, 11, 0.22);
   color: #fbbf24;
-  background: rgba(245,158,11,0.08);
+  background: rgba(245, 158, 11, 0.08);
 }
 
 .level-intermediate {
-  border-color: rgba(16,185,129,0.22);
+  border-color: rgba(16, 185, 129, 0.22);
   color: #34d399;
-  background: rgba(16,185,129,0.08);
+  background: rgba(16, 185, 129, 0.08);
 }
 
 .admin-joined-date {
@@ -1093,17 +1108,17 @@
 .admin-clear-filters {
   min-height: 36px;
   padding: 0.45rem 0.65rem;
-  border: 1px solid rgba(239,68,68,0.2);
+  border: 1px solid rgba(239, 68, 68, 0.2);
   border-radius: 8px;
   color: #f87171;
-  background: rgba(239,68,68,0.07);
+  background: rgba(239, 68, 68, 0.07);
   font-size: 0.68rem;
   white-space: nowrap;
 }
 
 .admin-clear-filters:hover {
-  border-color: rgba(239,68,68,0.4);
-  background: rgba(239,68,68,0.12);
+  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.12);
 }
 
 .admin-filter-empty {
@@ -1154,14 +1169,16 @@
   padding: 0.85rem 0.95rem;
   border: 1px solid var(--border-subtle);
   border-radius: 10px;
-  background: rgba(255,255,255,0.018);
-  transition: border-color 0.18s ease, background-color 0.18s ease;
+  background: rgba(255, 255, 255, 0.018);
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease;
 }
 
 .admin-exercise-item:hover,
 .admin-workout-item:hover {
-  border-color: rgba(16,185,129,0.22);
-  background: rgba(255,255,255,0.03);
+  border-color: rgba(16, 185, 129, 0.22);
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .admin-exercise-item h3,
@@ -1209,6 +1226,49 @@
   font-size: 0.72rem;
 }
 
+.admin-exercise-item > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-exercise-muscles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.48rem;
+}
+
+.admin-exercise-muscles > span {
+  color: var(--text-tertiary);
+  font-size: 0.65rem;
+  font-weight: 650;
+}
+
+.admin-exercise-muscles > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+}
+
+.admin-exercise-muscles em {
+  padding: 0.2rem 0.42rem;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-radius: 999px;
+  color: var(--accent-primary);
+  background: rgba(16, 185, 129, 0.08);
+  font-size: 0.62rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.admin-exercise-muscles em.is-empty {
+  border-color: var(--border-subtle);
+  color: var(--text-tertiary);
+  background: rgba(255,255,255,0.025);
+}
+
 .admin-exercise-item > div:last-child {
   display: flex;
   flex-shrink: 0;
@@ -1232,7 +1292,7 @@
 
 .icon-danger:hover {
   color: var(--danger);
-  background: rgba(239,68,68,0.1);
+  background: rgba(239, 68, 68, 0.1);
 }
 
 /* Workout history tab */
@@ -1311,19 +1371,28 @@
   color: var(--text-primary);
   background: var(--bg-tertiary);
   font: 500 0.9rem/1.3 var(--font-sans);
-  box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .admin-workout-filters .editable-combobox input:hover {
-  border-color: rgba(16,185,129,0.6);
-  background-color: color-mix(in srgb, var(--bg-tertiary) 90%, var(--accent-primary));
+  border-color: rgba(16, 185, 129, 0.6);
+  background-color: color-mix(
+    in srgb,
+    var(--bg-tertiary) 90%,
+    var(--accent-primary)
+  );
 }
 
 .admin-workout-filters .editable-combobox input:focus,
 .admin-workout-filters .editable-combobox.is-open input {
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(16,185,129,0.15), 0 0 20px rgba(16,185,129,0.08);
+  box-shadow:
+    0 0 0 3px rgba(16, 185, 129, 0.15),
+    0 0 20px rgba(16, 185, 129, 0.08);
 }
 
 .admin-workout-filters .editable-combobox input::placeholder {
@@ -1350,7 +1419,7 @@
   display: grid;
   flex: 0 0 38px;
   place-items: center;
-  border: 1px solid rgba(16,185,129,0.2);
+  border: 1px solid rgba(16, 185, 129, 0.2);
   border-radius: 10px;
   color: var(--accent-primary);
   background: var(--accent-light);
@@ -1407,7 +1476,7 @@
 
 .admin-workout-meta .no-result {
   color: #fbbf24;
-  background: rgba(245,158,11,0.1);
+  background: rgba(245, 158, 11, 0.1);
 }
 
 .admin-workout-json {
@@ -1429,7 +1498,7 @@
   border: 1px solid var(--border-subtle);
   border-radius: 7px;
   color: var(--text-secondary);
-  background: rgba(0,0,0,0.22);
+  background: rgba(0, 0, 0, 0.22);
   font-size: 0.7rem;
   white-space: pre-wrap;
 }
@@ -1439,7 +1508,7 @@
 .admin-exercise-list,
 .admin-workout-list,
 .admin-workout-item pre {
-  scrollbar-color: rgba(113,113,122,0.55) transparent;
+  scrollbar-color: rgba(113, 113, 122, 0.55) transparent;
   scrollbar-width: thin;
 }
 

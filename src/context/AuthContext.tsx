@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { UserRole } from '../api/types';
+import { userApi } from '../api/userApi';
 
 type AuthContextType = {
   token: string | null;
@@ -7,6 +8,7 @@ type AuthContextType = {
   role: UserRole | null;
   isAuthenticated: boolean;
   hasCompletedOnboarding: boolean;
+  isCheckingOnboarding: boolean;
   login: (newToken: string, hasCompleted?: boolean, role?: UserRole) => void;
   setHasCompletedOnboarding: (value: boolean) => void;
   logout: () => void;
@@ -44,17 +46,62 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const override = sessionStorage.getItem('hasCompletedOnboarding');
     return override !== null ? override === 'true' : decodeOnboardingStatus(sessionStorage.getItem('token'));
   });
+  const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(
+    () => Boolean(token) && role === 'customer',
+  );
   const login = (newToken: string, hasCompletedOverride?: boolean, roleOverride?: UserRole) => {
     sessionStorage.setItem('token', newToken); setToken(newToken);
     const nextRole = roleOverride ?? decodeRole(newToken);
     if (nextRole) sessionStorage.setItem('role', nextRole); setRole(nextRole);
     const completed = hasCompletedOverride ?? decodeOnboardingStatus(newToken);
     sessionStorage.setItem('hasCompletedOnboarding', String(completed)); setHasCompleted(completed);
+    setIsCheckingOnboarding(nextRole === 'customer');
   };
   const setHasCompletedOnboarding = (value: boolean) => { sessionStorage.setItem('hasCompletedOnboarding', String(value)); setHasCompleted(value); };
-  const logout = () => { sessionStorage.removeItem('token'); sessionStorage.removeItem('role'); sessionStorage.removeItem('hasCompletedOnboarding'); setToken(null); setRole(null); setHasCompleted(false); };
-  useEffect(() => { const handleUnauthorized = () => { sessionStorage.removeItem('role'); setToken(null); setRole(null); setHasCompleted(false); }; window.addEventListener('workoutrag:unauthorized', handleUnauthorized); return () => window.removeEventListener('workoutrag:unauthorized', handleUnauthorized); }, []);
-  return <AuthContext.Provider value={{ token, username: decodeUsername(token), role, isAuthenticated: !!token, hasCompletedOnboarding, login, logout, setHasCompletedOnboarding }}>{children}</AuthContext.Provider>;
+  const logout = () => {
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('role');
+    sessionStorage.removeItem('hasCompletedOnboarding');
+    localStorage.removeItem('workout_generator_draft');
+    setToken(null);
+    setRole(null);
+    setHasCompleted(false);
+    setIsCheckingOnboarding(false);
+  };
+  useEffect(() => { const handleUnauthorized = () => { sessionStorage.removeItem('role'); setToken(null); setRole(null); setHasCompleted(false); setIsCheckingOnboarding(false); }; window.addEventListener('workoutrag:unauthorized', handleUnauthorized); return () => window.removeEventListener('workoutrag:unauthorized', handleUnauthorized); }, []);
+  useEffect(() => {
+    if (!token || role !== 'customer') {
+      return;
+    }
+
+    let cancelled = false;
+
+    userApi.getProfile()
+      .then(profile => {
+        if (cancelled) return;
+        const completed =
+          profile.age !== null &&
+          profile.weightKg !== null &&
+          profile.heightCm !== null &&
+          Boolean(profile.gender) &&
+          Boolean(profile.athleticLevel) &&
+          profile.lifestyleProfile !== null;
+        sessionStorage.setItem('hasCompletedOnboarding', String(completed));
+        setHasCompleted(completed);
+      })
+      .catch(() => {
+        // Keep the login/JWT value when the profile cannot be checked.
+      })
+      .finally(() => {
+        if (!cancelled) setIsCheckingOnboarding(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [token, role]);
+
+  return <AuthContext.Provider value={{ token, username: decodeUsername(token), role, isAuthenticated: !!token, hasCompletedOnboarding, isCheckingOnboarding, login, logout, setHasCompletedOnboarding }}>{children}</AuthContext.Provider>;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
