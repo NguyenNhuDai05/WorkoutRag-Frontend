@@ -5,6 +5,7 @@ import { userApi } from "../../api/userApi";
 import type { UserProfileResponse } from "../../api/types";
 import { getApiErrorMessage } from "../../api/client";
 import ModernSelect from "../../components/ModernSelect";
+import { useLanguage } from "../../context/LanguageContext";
 import "./ProfilePage.css";
 
 type ProfileForm = {
@@ -22,6 +23,7 @@ const emptyForm: ProfileForm = {
 };
 
 export default function ProfilePage() {
+  const { text } = useLanguage();
   const [profile, setProfile] = useState<UserProfileResponse | null>(null);
   const [form, setForm] = useState<ProfileForm>(emptyForm);
   const [busy, setBusy] = useState(true);
@@ -41,10 +43,15 @@ export default function ProfilePage() {
         });
       })
       .catch((error) =>
-        setMessage(getApiErrorMessage(error, "Không thể tải hồ sơ")),
+        setMessage(
+          getApiErrorMessage(
+            error,
+            text("Không thể tải hồ sơ", "Unable to load profile"),
+          ),
+        ),
       )
       .finally(() => setBusy(false));
-  }, []);
+  }, [text]);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -58,9 +65,14 @@ export default function ProfilePage() {
         gender: form.gender || undefined,
       });
       setProfile(updated);
-      setMessage("Đã lưu hồ sơ");
+      setMessage(text("Đã lưu hồ sơ", "Profile saved"));
     } catch (error) {
-      setMessage(getApiErrorMessage(error, "Không thể lưu hồ sơ"));
+      setMessage(
+        getApiErrorMessage(
+          error,
+          text("Không thể lưu hồ sơ", "Unable to save profile"),
+        ),
+      );
     } finally {
       setSaving(false);
     }
@@ -77,21 +89,21 @@ export default function ProfilePage() {
   const numberFields: Array<
     [keyof Pick<ProfileForm, "age" | "weightKg" | "heightCm">, string]
   > = [
-    ["age", "Tuổi"],
-    ["weightKg", "Cân nặng (kg)"],
-    ["heightCm", "Chiều cao (cm)"],
+    ["age", text("Tuổi", "Age")],
+    ["weightKg", text("Cân nặng (kg)", "Weight (kg)")],
+    ["heightCm", text("Chiều cao (cm)", "Height (cm)")],
   ];
 
   return (
     <div className="profile-page">
       <Link to="/dashboard" className="back-link">
-        <ArrowLeft size={16} /> Quay lại bảng điều khiển
+        <ArrowLeft size={16} /> {text("Quay lại bảng điều khiển", "Back to dashboard")}
       </Link>
       <div className="profile-card glass-panel">
         <div className="profile-heading">
           <Activity size={32} />
           <div>
-            <h1>Hồ sơ vận động viên</h1>
+            <h1>{text("Hồ sơ vận động viên", "Athlete profile")}</h1>
             <p>
               {profile?.username} · {profile?.email}
             </p>
@@ -116,7 +128,7 @@ export default function ProfilePage() {
             </label>
           ))}
           <label>
-            Giới tính
+            {text("Giới tính", "Gender")}
             <ModernSelect
               value={form.gender}
               onChange={(event) =>
@@ -125,30 +137,32 @@ export default function ProfilePage() {
                   gender: event.target.value,
                 }))
               }
-              aria-label="Giới tính"
+              aria-label={text("Giới tính", "Gender")}
             >
-              <option value="">Chưa chọn</option>
-              <option value="Male">Nam</option>
-              <option value="Female">Nữ</option>
+              <option value="">{text("Chưa chọn", "Not selected")}</option>
+              <option value="Male">{text("Nam", "Male")}</option>
+              <option value="Female">{text("Nữ", "Female")}</option>
             </ModernSelect>
           </label>
           <button className="btn-primary" disabled={saving}>
             {saving ? <Loader2 className="spinner" /> : <Save size={18} />}
-            Lưu thay đổi
+            {text("Lưu thay đổi", "Save changes")}
           </button>
           {message && <p className="profile-message">{message}</p>}
         </form>
 
         <div className="profile-stats">
           <span>
-            Trình độ: <b>{profile?.athleticLevel || "Chưa đánh giá"}</b>
+            {text("Trình độ", "Level")}:{" "}
+            <b>{profile?.athleticLevel || text("Chưa đánh giá", "Not assessed")}</b>
           </span>
           <span>
-            Nhu cầu: <b>{profile?.computedBiomechanicalNeeds?.length || 0}</b>
+            {text("Nhu cầu", "Needs")}:{" "}
+            <b>{profile?.computedBiomechanicalNeeds?.length || 0}</b>
           </span>
         </div>
         <Link to="/onboarding" className="btn-secondary">
-          Cập nhật đánh giá thể lực
+          {text("Cập nhật đánh giá thể lực", "Update fitness assessment")}
         </Link>
       </div>
     </div>
