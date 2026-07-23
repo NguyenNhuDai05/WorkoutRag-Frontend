@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Activity, Settings, History, Sparkles, TrendingUp, Loader2, X, LogOut, User, Shield, Search, SlidersHorizontal } from 'lucide-react';
+import { Activity, Settings, History, Sparkles, TrendingUp, Loader2, X, LogOut, User, Shield, Search, SlidersHorizontal, Dumbbell, CheckCircle2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getWorkoutHistory, type WorkoutHistory, type WorkoutPlan } from '../../api/workoutApi';
 import { normalizeWorkoutPlan } from '../../api/types';
@@ -23,6 +23,9 @@ export default function DashboardPage() {
   const [completedExercises, setCompletedExercises] = useState<Record<number, boolean>>({});
   const [search, setSearch] = useState('');
   const [dateFilter, setDateFilter] = useState<'all'|'week'|'month'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all'|'not-started'|'in-progress'|'completed'>('all');
+  const [historySort, setHistorySort] = useState<'newest'|'oldest'|'name'>('newest');
+  const [historyProgress, setHistoryProgress] = useState<Record<string, Record<number, boolean>>>({});
 
   //ADD THIS FUNCTION to handle ticking the checkboxes:
   const toggleExercise = (index: number) => {
@@ -31,6 +34,7 @@ export default function DashboardPage() {
       //Save progress to the browser's local storage so it remembers if you fresh
       if (selectedWorkoutId) {
         localStorage.setItem(`workout_progress_${selectedWorkoutId}`, JSON.stringify(newState));
+        setHistoryProgress(current => ({ ...current, [selectedWorkoutId]: newState }));
       }
       return newState;
     })
@@ -41,6 +45,14 @@ export default function DashboardPage() {
       try {
         const data = await getWorkoutHistory();
         setHistoryItems(data);
+        setHistoryProgress(Object.fromEntries(data.map(item => {
+          try {
+            const saved = localStorage.getItem(`workout_progress_${item.id}`);
+            return [item.id, saved ? JSON.parse(saved) as Record<number, boolean> : {}];
+          } catch {
+            return [item.id, {}];
+          }
+        })));
       } catch (error: unknown) {
         setError(getApiErrorMessage(error, 'Không thể tải lịch sử tập luyện'));
       } finally {
@@ -76,7 +88,33 @@ export default function DashboardPage() {
       return acc + (parsed?.exercises?.length || 0);
     }, 0);
   };
-  const visibleHistory = historyItems.filter((item) => { const plan = parseWorkoutJson(item.generatedJson); const matches = !search || plan?.workoutName.toLowerCase().includes(search.toLowerCase()); const days = dateFilter === 'week' ? 7 : dateFilter === 'month' ? 30 : Infinity; return matches && (days === Infinity || dashboardNow - new Date(item.date).getTime() <= days * 86400000); });
+  const getProgress = (item: WorkoutHistory, plan: WorkoutPlan | null) => {
+    const total = plan?.exercises?.length ?? 0;
+    const completed = Math.min(total, Object.values(historyProgress[item.id] ?? {}).filter(Boolean).length);
+    const percentage = total ? Math.min(100, Math.round((completed / total) * 100)) : 0;
+    const status = completed === 0 ? 'not-started' : completed >= total ? 'completed' : 'in-progress';
+    return { total, completed, percentage, status };
+  };
+  const weeklyWorkoutCount = historyItems.filter(item => dashboardNow - new Date(item.date).getTime() <= 7 * 86400000).length;
+  const visibleHistory = historyItems
+    .filter((item) => {
+      const plan = parseWorkoutJson(item.generatedJson);
+      const searchable = [plan?.workoutName, plan?.goal, item.userPrompt, item.equipmentFilter, ...(plan?.exercises.map(exercise => exercise.name) ?? [])].join(' ').toLowerCase();
+      const matches = !search || searchable.includes(search.toLowerCase());
+      const days = dateFilter === 'week' ? 7 : dateFilter === 'month' ? 30 : Infinity;
+      const matchesDate = days === Infinity || dashboardNow - new Date(item.date).getTime() <= days * 86400000;
+      const matchesStatus = statusFilter === 'all' || getProgress(item, plan).status === statusFilter;
+      return matches && matchesDate && matchesStatus;
+    })
+    .sort((a, b) => {
+      if (historySort === 'name') {
+        const aName = parseWorkoutJson(a.generatedJson)?.workoutName ?? '';
+        const bName = parseWorkoutJson(b.generatedJson)?.workoutName ?? '';
+        return aName.localeCompare(bName);
+      }
+      const difference = new Date(b.date).getTime() - new Date(a.date).getTime();
+      return historySort === 'newest' ? difference : -difference;
+    });
 
   return (
     <div className="dashboard-layout">
@@ -145,19 +183,7 @@ export default function DashboardPage() {
               </div>
               <div className="stat-info">
                 <p className="stat-label">{text('Buổi tập tuần này', 'Workouts this week')}</p>
-                <h3 className="stat-value">{historyItems.length}</h3>
-              </div>
-            </div>
-
-            <div className="stat-card glass-panel">
-              <div className="stat-icon-wrapper">
-                <History size={24} className="text-blue" />
-              </div>
-              <div className="stat-info">
-                <p className="stat-label">{text('Tổng thời gian', 'Total time')}</p>
-                <h3 className="stat-value">
-                  {calculateTotalExercises() * 5} {text('phút', 'mins')}
-                </h3>
+                <h3 className="stat-value">{weeklyWorkoutCount}</h3>
               </div>
             </div>
 
@@ -178,7 +204,22 @@ export default function DashboardPage() {
           <div className="history-section glass-panel">
             <div className="section-header">
               <h2>{text('Các buổi tập gần đây', 'Recent workouts')}</h2>
-              <div className="history-filters"><div className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search workouts..."/></div><SlidersHorizontal size={16}/><ModernSelect containerClassName="history-date-select" value={dateFilter} onChange={e=>setDateFilter(e.target.value as typeof dateFilter)} aria-label={text('Lọc theo thời gian', 'Filter by date')}><option value="all">{text('Tất cả', 'All time')}</option><option value="week">{text('7 ngày', '7 days')}</option><option value="month">{text('30 ngày', '30 days')}</option></ModernSelect></div>
+              <div className="history-filters">
+                <div className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={text('Tìm workout...', 'Search workouts...')}/></div>
+                <SlidersHorizontal size={16}/>
+                <ModernSelect containerClassName="history-filter-select" value={statusFilter} onChange={e=>setStatusFilter(e.target.value as typeof statusFilter)} aria-label={text('Lọc theo trạng thái', 'Filter by status')}>
+                  <option value="all">{text('Mọi trạng thái', 'All statuses')}</option>
+                  <option value="not-started">{text('Chưa bắt đầu', 'Not started')}</option>
+                  <option value="in-progress">{text('Đang tập', 'In progress')}</option>
+                  <option value="completed">{text('Hoàn thành', 'Completed')}</option>
+                </ModernSelect>
+                <ModernSelect containerClassName="history-date-select" value={dateFilter} onChange={e=>setDateFilter(e.target.value as typeof dateFilter)} aria-label={text('Lọc theo thời gian', 'Filter by date')}><option value="all">{text('Tất cả', 'All time')}</option><option value="week">{text('7 ngày', '7 days')}</option><option value="month">{text('30 ngày', '30 days')}</option></ModernSelect>
+                <ModernSelect containerClassName="history-sort-select" value={historySort} onChange={e=>setHistorySort(e.target.value as typeof historySort)} aria-label={text('Sắp xếp', 'Sort workouts')}>
+                  <option value="newest">{text('Mới nhất', 'Newest')}</option>
+                  <option value="oldest">{text('Cũ nhất', 'Oldest')}</option>
+                  <option value="name">{text('Tên A–Z', 'Name A–Z')}</option>
+                </ModernSelect>
+              </div>
             </div>
 
             <div className="history-list">
@@ -190,9 +231,12 @@ export default function DashboardPage() {
                 <div style={{ color: '#ef4444', padding: '1rem', textAlign: 'center' }}>
                   {error}
                 </div>
-              ) : historyItems.length === 0 ? (
-                <div style={{ color: 'var(--text-secondary)', padding: '2rem', textAlign: 'center' }}>
-                  {text('Chưa có bài tập nào. Hãy tạo bài tập đầu tiên!', 'No workouts yet. Generate your first one!')}
+              ) : visibleHistory.length === 0 ? (
+                <div className="history-empty">
+                  <History size={30} />
+                  <strong>{historyItems.length ? text('Không tìm thấy workout phù hợp', 'No matching workouts') : text('Chưa có workout nào', 'No workouts yet')}</strong>
+                  <p>{historyItems.length ? text('Hãy thử thay đổi từ khóa hoặc bộ lọc.', 'Try changing your search or filters.') : text('Hãy tạo workout đầu tiên của bạn.', 'Generate your first workout.')}</p>
+                  {historyItems.length ? <button type="button" onClick={() => { setSearch(''); setDateFilter('all'); setStatusFilter('all'); setHistorySort('newest'); }}>{text('Xóa bộ lọc', 'Clear filters')}</button> : <Link to="/generate">{text('Tạo workout', 'Generate workout')}</Link>}
                 </div>
               ) : (
                 visibleHistory.map((item) => {
@@ -201,6 +245,12 @@ export default function DashboardPage() {
                   const workoutName = parsedWorkout?.workoutName || text('Bài tập chưa xác định', 'Unknown workout');
                   const exerciseList = parsedWorkout?.exercises?.map(e => e.name).slice(0, 3).join(', ');
                   const hasMore = parsedWorkout?.exercises && parsedWorkout.exercises.length > 3;
+                  const progress = getProgress(item, parsedWorkout);
+                  const statusLabel = progress.status === 'completed'
+                    ? text('Hoàn thành', 'Completed')
+                    : progress.status === 'in-progress'
+                      ? text('Đang tập', 'In progress')
+                      : text('Chưa bắt đầu', 'Not started');
 
                   return (
                     <div className="history-item" key={item.id}>
@@ -209,8 +259,13 @@ export default function DashboardPage() {
                         <span className="month">{month}</span>
                       </div>
                       <div className="history-details">
-                        <h4>{workoutName}</h4>
+                        <div className="history-title-row"><h4>{workoutName}</h4><span className={`history-status ${progress.status}`}>{statusLabel}</span></div>
                         <p>{exerciseList || text('Không có bài tập', 'No exercises listed')}{hasMore ? '...' : ''} • {parsedWorkout?.exercises?.length || 0} {text('bài tập', 'exercises')}</p>
+                        <div className="history-meta">
+                          <span><Dumbbell size={13}/>{item.equipmentFilter || 'Bodyweight'}</span>
+                          <span><CheckCircle2 size={13}/>{progress.completed}/{progress.total}</span>
+                        </div>
+                        <div className="history-progress" aria-label={`${progress.percentage}%`}><i style={{ width: `${progress.percentage}%` }} /></div>
                       </div>
                       <div className="history-actions">
                         <button className="btn-secondary" onClick={() => {
@@ -221,7 +276,7 @@ export default function DashboardPage() {
                           const savedProgress = localStorage.getItem(`workout_progress_${item.id}`);
                           setCompletedExercises(savedProgress ? JSON.parse(savedProgress) : {});
                         }}>
-                          {text('Xem / Bắt đầu', 'View / Start')}
+                          {progress.status === 'completed' ? text('Xem lại', 'Review') : progress.status === 'in-progress' ? text('Tiếp tục', 'Continue') : text('Xem / Bắt đầu', 'View / Start')}
                         </button>
 
                       </div>
@@ -273,7 +328,8 @@ export default function DashboardPage() {
                     <div>
                       <strong style={{ fontSize: '1.1rem' }}>{ex.name}</strong>
                       <div className="exercise-meta" style={{ marginTop: '4px', color: 'var(--text-secondary)' }}>
-                        {ex.sets} {text('hiệp', 'sets')} {ex.reps ? `× ${ex.reps}` : ''}
+                        <span>{ex.sets} {text('hiệp', 'sets')} {ex.reps ? `× ${ex.reps}` : ''}</span>
+                        {ex.rest && <span>· {text('Nghỉ', 'Rest')} {ex.rest}</span>}
                       </div>
                     </div>
                   </li>

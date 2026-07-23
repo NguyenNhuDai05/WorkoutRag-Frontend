@@ -35,6 +35,8 @@ export const getWorkoutHistory = async (): Promise<WorkoutHistory[]> => {
     id: item.id,
     date: item.createdAt,
     generatedJson: item.rawAiJson ?? '',
+    userPrompt: item.userPrompt,
+    equipmentFilter: item.equipmentFilter,
   }));
 };
 

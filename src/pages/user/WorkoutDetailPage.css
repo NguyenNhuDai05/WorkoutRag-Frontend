@@ -38,6 +38,17 @@
 .detail-exercise small {
   color: var(--text-secondary);
 }
+.detail-exercise .detail-exercise-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: fit-content;
+  padding: 0.2rem 0.4rem;
+  border-radius: 999px;
+  color: var(--accent-primary);
+  background: var(--accent-light);
+  font-weight: 650;
+}
 .detail-exercise.completed {
   opacity: 0.55;
   text-decoration: line-through;

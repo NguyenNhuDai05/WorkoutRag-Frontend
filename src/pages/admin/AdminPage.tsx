@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   Activity,
   BarChart3,
@@ -188,7 +188,7 @@ export default function AdminPage() {
   const [workoutPeriod, setWorkoutPeriod] = useState<WorkoutPeriod>("all");
   const [workoutSort, setWorkoutSort] = useState<WorkoutSort>("newest");
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -210,13 +210,15 @@ export default function AdminPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [text]);
 
   // Admin data is loaded once when this protected page mounts.
-  // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
   useEffect(() => {
-    void load();
-  }, []);
+    const timeoutId = window.setTimeout(() => {
+      void load();
+    }, 0);
+    return () => window.clearTimeout(timeoutId);
+  }, [load]);
 
   const filteredUsers = useMemo(() => {
     const query = search.trim().toLowerCase();

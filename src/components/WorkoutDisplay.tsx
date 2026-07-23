@@ -18,7 +18,6 @@ export default function WorkoutDisplay({ workout }: WorkoutDisplayProps) {
                         <div className="exercise-metrics">
                             <span className="metric tag-primary">Số hiệp: {ex.sets}</span>
                             {ex.reps && <span className="metric tag-secondary">Số lần: {ex.reps}</span>}
-                            {ex.time_minutes && <span className="metric tag-secondary">Thời gian: {ex.time_minutes} phút</span>}
                         </div>
                     </div>
                 ))}
