@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { adminApi } from '@/api/adminApi';
+import { adminApi } from '@/features/admin/api/adminApi';
 import type {
   AdminExercise,
   AdminExerciseRequest,
   AdminUser,
   AdminWorkout,
-  UserRole,
-} from '@/api/types';
+} from '@/features/admin/types';
+import type { UserRole } from '@/features/auth/types';
 import { getApiErrorMessage } from '@/shared/api/apiError';
 
 type AdminErrorMessages = {

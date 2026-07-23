@@ -3,8 +3,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   generateWorkout,
   saveWorkout,
-  type WorkoutPlan,
-} from '@/api/workoutApi';
+} from '@/features/workout/api/workoutApi';
+import type { WorkoutPlan } from '@/features/workout/types';
 import { getApiErrorMessage } from '@/shared/api/apiError';
 
 import { workoutDraftStorage } from '../lib/workoutDraftStorage';

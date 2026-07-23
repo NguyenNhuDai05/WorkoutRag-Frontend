@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getApiErrorMessage } from '@/shared/api/apiError';
-import type { FitnessAssessmentResult, LifestyleRequest } from '@/api/types';
+import type { FitnessAssessmentResult, LifestyleRequest } from '@/features/onboarding/types';
 import { Activity, ArrowRight, ArrowLeft, Loader2, CheckCircle2, Pencil, RefreshCw, Save, UserRound } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import './OnboardingPage.css';

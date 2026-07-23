@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { userApi } from '@/api/userApi';
-import type { UserProfileResponse } from '@/api/types';
+import { userApi } from '@/features/user/api/userApi';
+import type { UserProfileResponse } from '@/features/user/types';
 import { getApiErrorMessage } from '@/shared/api/apiError';
 
 import {

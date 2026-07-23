@@ -1,5 +1,5 @@
 import { apiClient } from '@/shared/api/httpClient';
-import { normalizeWorkoutPlan } from './types';
+import { normalizeWorkoutPlan } from '@/features/workout/lib/workoutNormalizer';
 import type {
   GenerateWorkoutRequest,
   SaveWorkoutRequest,
@@ -7,17 +7,7 @@ import type {
   WorkoutHistory,
   WorkoutHistoryResponse,
   WorkoutPlan,
-} from './types';
-
-export type {
-  GenerateWorkoutRequest,
-  SaveWorkoutRequest,
-  WorkoutExercise,
-  WorkoutHistory,
-  WorkoutHistoryResponse,
-  WorkoutPlan,
-  normalizeWorkoutPlan,
-} from './types';
+} from '../types';
 
 export const generateWorkout = async (request: GenerateWorkoutRequest): Promise<WorkoutPlan> => {
   const response = await apiClient.post<unknown>('/api/workout/generate', request);

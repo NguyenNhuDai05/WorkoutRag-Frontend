@@ -1,7 +1,7 @@
-import type { WorkoutPlan } from '@/api/types';
-import { normalizeWorkoutPlan } from '@/api/types';
+import type { WorkoutPlan } from '@/features/workout/types';
+import { normalizeWorkoutPlan } from '@/features/workout/lib/workoutNormalizer';
 
-import type { WorkoutProgress } from '@/features/workout-progress/lib/workoutProgressStorage';
+import type { WorkoutProgress } from '@/features/workout/workout-progress/lib/workoutProgressStorage';
 
 export type WorkoutStatus = 'not-started' | 'in-progress' | 'completed';
 

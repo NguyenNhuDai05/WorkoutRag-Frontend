@@ -1,4 +1,4 @@
-import type { UserRole } from '@/api/types';
+import type { UserRole } from '@/features/auth/types';
 
 type JwtPayload = Record<string, unknown>;
 

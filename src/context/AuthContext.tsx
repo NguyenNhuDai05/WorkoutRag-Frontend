@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import type { UserRole } from '@/api/types';
-import { userApi } from '@/api/userApi';
-import { workoutDraftStorage } from '@/features/workout-generator/lib/workoutDraftStorage';
+import type { UserRole } from '@/features/auth/types';
+import { userApi } from '@/features/user/api/userApi';
+import { workoutDraftStorage } from '@/features/workout/workout-generator/lib/workoutDraftStorage';
 import { authStorage } from '@/shared/lib/authStorage';
 import {
   getJwtOnboardingStatus,

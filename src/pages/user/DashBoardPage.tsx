@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Activity, Settings, History, Sparkles, TrendingUp, Loader2, X, LogOut, User, Shield, Search, SlidersHorizontal, Dumbbell, CheckCircle2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { type WorkoutHistory, type WorkoutPlan } from '@/api/workoutApi';
+import type { WorkoutHistory, WorkoutPlan } from '@/features/workout/types';
 import { useAuth } from '@/context/AuthContext';
 import './DashboardPage.css';
 import { useLanguage } from '@/context/LanguageContext';
@@ -9,9 +9,9 @@ import ModernSelect from '@/components/ModernSelect';
 import {
   calculateWorkoutProgress,
   parseWorkoutPlanJson,
-} from '@/features/workout-history/model/workoutHistory';
-import { workoutProgressStorage } from '@/features/workout-progress/lib/workoutProgressStorage';
-import { useWorkoutHistory } from '@/features/workout-history/hooks/useWorkoutHistory';
+} from '@/features/workout/workout-history/model/workoutHistory';
+import { workoutProgressStorage } from '@/features/workout/workout-progress/lib/workoutProgressStorage';
+import { useWorkoutHistory } from '@/features/workout/workout-history/hooks/useWorkoutHistory';
 
 export default function DashboardPage() {
   const { logout, username, role } = useAuth();

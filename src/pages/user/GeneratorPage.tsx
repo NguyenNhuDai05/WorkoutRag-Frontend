@@ -6,8 +6,8 @@ import './GeneratorPage.css';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import EquipmentMultiSelect from '@/components/EquipmentMultiSelect';
-import { EQUIPMENT_SUGGESTIONS } from '@/features/workout-generator/config/equipmentSuggestions';
-import { useWorkoutGenerator } from '@/features/workout-generator/hooks/useWorkoutGenerator';
+import { EQUIPMENT_SUGGESTIONS } from '@/features/workout/workout-generator/config/equipmentSuggestions';
+import { useWorkoutGenerator } from '@/features/workout/workout-generator/hooks/useWorkoutGenerator';
 
 export default function GeneratorPage() {
   const navigate = useNavigate();

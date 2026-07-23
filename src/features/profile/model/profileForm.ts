@@ -1,7 +1,7 @@
 import type {
   UpdateUserProfileRequest,
   UserProfileResponse,
-} from '@/api/types';
+} from '@/features/user/types';
 
 export type ProfileForm = {
   age: string;

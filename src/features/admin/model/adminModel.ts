@@ -1,4 +1,4 @@
-import type { AdminExerciseRequest } from '@/api/types';
+import type { AdminExerciseRequest } from '@/features/admin/types';
 
 export type AdminTab = 'overview' | 'users' | 'exercises' | 'workouts';
 export type ExerciseSuggestionField =

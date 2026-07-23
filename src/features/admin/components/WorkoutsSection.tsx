@@ -7,7 +7,7 @@ import {
   Users,
 } from 'lucide-react';
 
-import type { AdminWorkout } from '@/api/types';
+import type { AdminWorkout } from '@/features/admin/types';
 import EditableCombobox from '@/components/EditableCombobox';
 import ModernSelect from '@/components/ModernSelect';
 import { useLanguage } from '@/context/LanguageContext';

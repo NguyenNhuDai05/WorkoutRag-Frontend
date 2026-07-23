@@ -2,7 +2,7 @@ import type {
   BenchmarkRequest,
   LifestyleProfileResponse,
   LifestyleRequest,
-} from '@/api/types';
+} from '@/features/onboarding/types';
 
 export type AthleteProfileForm = {
   age: number | null;

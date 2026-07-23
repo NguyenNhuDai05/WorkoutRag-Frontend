@@ -1,7 +1,7 @@
 import { ArrowLeft, CheckCircle2, Circle, Loader2 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 
-import { useWorkoutDetail } from '@/features/workout-detail/hooks/useWorkoutDetail';
+import { useWorkoutDetail } from '@/features/workout/hooks/useWorkoutDetail';
 
 import './WorkoutDetailPage.css';
 

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { getWorkoutHistory } from '@/api/workoutApi';
-import { normalizeWorkoutPlan, type WorkoutPlan } from '@/api/types';
+import { getWorkoutHistory } from '@/features/workout/api/workoutApi';
+import { type WorkoutPlan } from '@/features/workout/types';
+import { normalizeWorkoutPlan } from '@/features/workout/lib/workoutNormalizer';
 import {
   workoutProgressStorage,
   type WorkoutProgress,
-} from '@/features/workout-progress/lib/workoutProgressStorage';
+} from '@/features/workout/workout-progress/lib/workoutProgressStorage';
 import { getApiErrorMessage } from '@/shared/api/apiError';
 
 const parseWorkoutPlan = (generatedJson: string): WorkoutPlan | null => {

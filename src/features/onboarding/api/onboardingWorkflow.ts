@@ -1,10 +1,10 @@
-import { onboardingApi } from '@/api/onboardingApi';
+import { onboardingApi } from '@/features/onboarding/api/onboardingApi';
 import type {
   BenchmarkResponse,
   LifestyleRequest,
-  UserProfileResponse,
-} from '@/api/types';
-import { userApi } from '@/api/userApi';
+} from '@/features/onboarding/types';
+import type { UserProfileResponse } from '@/features/user/types';
+import { userApi } from '@/features/user/api/userApi';
 
 import {
   isDuplicateLifestyleError,

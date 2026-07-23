@@ -21,8 +21,8 @@ import type {
   AdminExercise,
   AdminExerciseRequest,
   AdminUser,
-  UserRole,
-} from "@/api/types";
+} from "@/features/admin/types";
+import type { UserRole } from "@/features/auth/types";
 import EditableCombobox from "@/components/EditableCombobox";
 import ModernSelect from "@/components/ModernSelect";
 import { useAuth } from "@/context/AuthContext";

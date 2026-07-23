@@ -1,4 +1,4 @@
-import type { UserRole } from '@/api/types';
+import type { UserRole } from '@/features/auth/types';
 
 const AUTH_STORAGE_KEYS = {
   token: 'token',

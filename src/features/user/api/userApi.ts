@@ -1,5 +1,6 @@
 import { apiClient } from '@/shared/api/httpClient';
-import type { LifestyleRequest, UpdateUserProfileRequest, UserProfileResponse } from './types';
+import type { LifestyleRequest } from '@/features/onboarding/types';
+import type { UpdateUserProfileRequest, UserProfileResponse } from '../types';
 
 export const userApi = {
   getProfile: async (): Promise<UserProfileResponse> => {

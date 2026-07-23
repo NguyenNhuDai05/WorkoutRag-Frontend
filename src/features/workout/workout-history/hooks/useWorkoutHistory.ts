@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
 
-import {
-  getWorkoutHistory,
-  type WorkoutHistory,
-} from '@/api/workoutApi';
+import { getWorkoutHistory } from '@/features/workout/api/workoutApi';
+import type { WorkoutHistory } from '@/features/workout/types';
 import {
   workoutProgressStorage,
   type WorkoutProgress,
-} from '@/features/workout-progress/lib/workoutProgressStorage';
+} from '@/features/workout/workout-progress/lib/workoutProgressStorage';
 import { getApiErrorMessage } from '@/shared/api/apiError';
 
 type WorkoutProgressById = Record<string, WorkoutProgress>;

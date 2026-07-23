@@ -1,6 +1,7 @@
 import { Trash2, Users } from 'lucide-react';
 
-import type { AdminUser, UserRole } from '@/api/types';
+import type { AdminUser } from '@/features/admin/types';
+import type { UserRole } from '@/features/auth/types';
 import ModernSelect from '@/components/ModernSelect';
 import { useLanguage } from '@/context/LanguageContext';
 

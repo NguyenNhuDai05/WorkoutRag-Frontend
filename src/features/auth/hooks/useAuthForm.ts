@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
-import { authApi } from '@/api/authApi';
-import type { LoginResponse } from '@/api/types';
+import { authApi } from '@/features/auth/api/authApi';
+import type { LoginResponse } from '@/features/auth/types';
 import { useAuth } from '@/context/AuthContext';
 import { getApiErrorMessage } from '@/shared/api/apiError';
 import { getJwtOnboardingStatus } from '@/shared/lib/jwt';
