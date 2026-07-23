@@ -7,6 +7,7 @@ import { getApiErrorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import './DashboardPage.css';
 import { useLanguage } from '../context/LanguageContext';
+import ModernSelect from '../components/ModernSelect';
 
 export default function DashboardPage() {
   const { logout, username, role } = useAuth();
@@ -176,7 +177,7 @@ export default function DashboardPage() {
           <div className="history-section glass-panel">
             <div className="section-header">
               <h2>{text('Các buổi tập gần đây', 'Recent workouts')}</h2>
-              <div className="history-filters"><div className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search workouts..."/></div><SlidersHorizontal size={16}/><select value={dateFilter} onChange={e=>setDateFilter(e.target.value as typeof dateFilter)}><option value="all">All time</option><option value="week">7 days</option><option value="month">30 days</option></select></div>
+              <div className="history-filters"><div className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search workouts..."/></div><SlidersHorizontal size={16}/><ModernSelect containerClassName="history-date-select" value={dateFilter} onChange={e=>setDateFilter(e.target.value as typeof dateFilter)} aria-label={text('Lọc theo thời gian', 'Filter by date')}><option value="all">{text('Tất cả', 'All time')}</option><option value="week">{text('7 ngày', '7 days')}</option><option value="month">{text('30 ngày', '30 days')}</option></ModernSelect></div>
             </div>
 
             <div className="history-list">
