@@ -8,6 +8,8 @@ import SettingsPage from './pages/SettingsPage';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AdminRoute } from './components/AdminRoute';
 import AdminPage from './pages/AdminPage';
+import ProfilePage from './pages/ProfilePage';
+import WorkoutDetailPage from './pages/WorkoutDetailPage';
 
 
 export default function App() {
@@ -35,6 +37,8 @@ export default function App() {
                     <SettingsPage />
                 </ProtectedRoute>
             } />
+            <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+            <Route path="/workouts/:id" element={<ProtectedRoute><WorkoutDetailPage /></ProtectedRoute>} />
             <Route path="/admin" element={<AdminRoute><AdminPage /></AdminRoute>} />
         </Routes>
     );
