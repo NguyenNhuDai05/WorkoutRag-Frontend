@@ -8,11 +8,11 @@ import type { ProfileForm } from "@/features/profile/model/profileForm";
 import { useLanguage } from "@/context/LanguageContext";
 
 const numberFields: Array<
-  [keyof Pick<ProfileForm, "age" | "weightKg" | "heightCm">, string, "number"]
+  [keyof Pick<ProfileForm, "age" | "weightKg" | "heightCm">, string, string]
 > = [
-  ["age", "Tuổi", "number"],
-  ["weightKg", "Cân nặng (kg)", "number"],
-  ["heightCm", "Chiều cao (cm)", "number"],
+  ["age", "Tuổi", "Age"],
+  ["weightKg", "Cân nặng (kg)", "Weight (kg)"],
+  ["heightCm", "Chiều cao (cm)", "Height (cm)"],
 ];
 
 export default function ProfilePage() {
