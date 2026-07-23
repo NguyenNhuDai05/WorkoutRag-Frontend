@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { onboardingApi } from '../api/onboardingApi';
-import { userApi } from '../api/userApi';
-import { getApiErrorMessage } from '../api/client';
-import type { LifestyleRequest } from '../api/types';
+import { onboardingApi } from '../../api/onboardingApi';
+import { userApi } from '../../api/userApi';
+import { getApiErrorMessage } from '../../api/client';
+import type { FitnessAssessmentResult, LifestyleRequest } from '../../api/types';
 import { Activity, ArrowRight, ArrowLeft, Loader2, CheckCircle2, Pencil, RefreshCw, Save, UserRound } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 import './OnboardingPage.css';
-import { useLanguage } from '../context/LanguageContext';
-import ModernSelect from '../components/ModernSelect';
+import { useLanguage } from '../../context/LanguageContext';
+import ModernSelect from '../../components/ModernSelect';
 
 type BenchmarkFormState = {
   pushUpsMax: number;
@@ -63,6 +63,8 @@ export default function OnboardingPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [currentAthleticLevel, setCurrentAthleticLevel] = useState<string | null>(null);
+  const [assessmentResult, setAssessmentResult] = useState<FitnessAssessmentResult | null>(null);
+  const [calculatedBenchmark, setCalculatedBenchmark] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [profileSaved, setProfileSaved] = useState(false);
 
@@ -192,7 +194,8 @@ export default function OnboardingPage() {
         gender: profile.gender!,
       });
       setCurrentAthleticLevel(result.assessment?.level ?? currentAthleticLevel);
-      setStep(2);
+      setAssessmentResult(result.assessment);
+      setCalculatedBenchmark(JSON.stringify(benchmark));
     } catch (error: unknown) {
       setError(getApiErrorMessage(error, 'Không thể gửi kết quả đánh giá'));
     } finally {
@@ -224,6 +227,10 @@ export default function OnboardingPage() {
       setIsSubmitting(false);
     }
   };
+
+  const assessmentIsCurrent =
+    assessmentResult !== null &&
+    calculatedBenchmark === JSON.stringify(benchmark);
 
   return (
     <div className="onboarding-page">
@@ -385,10 +392,49 @@ export default function OnboardingPage() {
                   ))}
                 </div>
 
-                <div className="form-actions mt-4">
-                  <button type="submit" className="btn-primary w-full" disabled={isSubmitting}>
-                    {isSubmitting ? <Loader2 className="spinner" /> : <><RefreshCw size={16} /> {text('Tính lại và tiếp tục', 'Recalculate and continue')}</>}
-                    <ArrowRight size={18} />
+                {assessmentResult && (
+                  <section className="assessment-result animate-slide-up" aria-live="polite">
+                    <div className="assessment-result-main">
+                      <span>
+                        <small>{text('Kết quả đánh giá', 'Assessment result')}</small>
+                        <strong>{assessmentResult.level}</strong>
+                      </span>
+                      <b>{assessmentResult.totalScore}<small>/100</small></b>
+                    </div>
+                    <div className="assessment-score-grid">
+                      {[
+                        [text('Sức mạnh', 'Strength'), assessmentResult.strengthScore],
+                        [text('Bùng nổ', 'Power'), assessmentResult.powerScore],
+                        [text('Sức bền', 'Endurance'), assessmentResult.enduranceScore],
+                        [text('Linh hoạt', 'Mobility'), assessmentResult.mobilityScore],
+                        [text('Phục hồi', 'Recovery'), assessmentResult.recoveryScore],
+                      ].map(([label, score]) => (
+                        <span key={String(label)}>
+                          <small>{label}</small>
+                          <strong>{score}</strong>
+                        </span>
+                      ))}
+                    </div>
+                    {!assessmentIsCurrent && (
+                      <p className="assessment-stale-message">
+                        {text('Bạn đã thay đổi dữ liệu. Hãy tính lại để cập nhật kết quả.', 'Your data changed. Recalculate to update the result.')}
+                      </p>
+                    )}
+                  </section>
+                )}
+
+                <div className="assessment-actions mt-4">
+                  <button type="submit" className="btn-secondary" disabled={isSubmitting}>
+                    {isSubmitting ? <Loader2 className="spinner" /> : <RefreshCw size={16} />}
+                    {text('Tính toán', 'Calculate')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    disabled={!assessmentIsCurrent || isSubmitting}
+                    onClick={() => setStep(2)}
+                  >
+                    {text('Tiếp tục', 'Continue')} <ArrowRight size={18} />
                   </button>
                 </div>
               </form>

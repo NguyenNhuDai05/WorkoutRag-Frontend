@@ -80,6 +80,11 @@
   animation: modern-select-enter 0.16s ease-out;
 }
 
+.modern-select-menu.modern-select-portal {
+  position: fixed;
+  z-index: 10000;
+}
+
 .modern-select-option {
   width: 100%;
   min-height: 40px;

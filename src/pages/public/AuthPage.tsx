@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Activity, Mail, Lock, User, ArrowRight, AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { authApi } from '../api/authApi';
-import { getApiErrorMessage } from '../api/client';
+import { useAuth } from '../../context/AuthContext';
+import { authApi } from '../../api/authApi';
+import { getApiErrorMessage } from '../../api/client';
 import './AuthPage.css';
-import { useLanguage } from '../context/LanguageContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
@@ -36,30 +36,24 @@ export default function AuthPage() {
         // Handle Login
         const response = await authApi.login({ username, password });
         if (response.token) {
-          // Save JWT to context/sessionStorage
           let hasCompleted = response.hasCompletedOnboarding;
-          login(response.token, hasCompleted, response.role);
-
-          console.log("👉 [DEBUG] Raw API Response:", response);
 
           // Fallback: check if the flag is stored inside the JWT claims
           if (hasCompleted === undefined) {
             try {
               const payload = JSON.parse(atob(response.token.split('.')[1]));
-              console.log("👉 [DEBUG] Decoded JWT Payload:", payload);
-
               if (payload.hasCompletedOnboarding !== undefined) {
                 hasCompleted = payload.hasCompletedOnboarding === 'true' || payload.hasCompletedOnboarding === true;
               } else if (payload.HasCompletedOnboarding !== undefined) {
                 hasCompleted = payload.HasCompletedOnboarding === 'true' || payload.HasCompletedOnboarding === true;
               }
-            } catch (e) {
-              console.error("Failed to decode JWT:", e);
+            } catch {
+              // AuthContext will use the JWT value when the claim can be decoded.
             }
           }
 
-          // Guide user to dashboard immediately upon login
-          navigate('/dashboard');
+          login(response.token, hasCompleted, response.role);
+          navigate(response.role === 'admin' ? '/admin' : '/dashboard', { replace: true });
         } else {
           setError(text('Không nhận được mã xác thực từ máy chủ', 'No authentication token received from the server'));
         }

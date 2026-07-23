@@ -1,5 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { useLanguage } from '../context/LanguageContext';
 import './EditableCombobox.css';
 
 type EditableComboboxProps = {
@@ -17,11 +19,20 @@ export default function EditableCombobox({
   placeholder,
   required,
 }: EditableComboboxProps) {
+  const { text } = useLanguage();
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [query, setQuery] = useState('');
+  const [menuPosition, setMenuPosition] = useState({
+    top: 0,
+    left: 0,
+    width: 0,
+    maxHeight: 190,
+    openAbove: false,
+  });
   const filteredSuggestions = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     const unique = [...new Set(suggestions.filter(Boolean))];
@@ -35,11 +46,40 @@ export default function EditableCombobox({
 
   useEffect(() => {
     const closeOnOutsideClick = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (!rootRef.current?.contains(target) && !menuRef.current?.contains(target)) setOpen(false);
     };
     document.addEventListener('mousedown', closeOnOutsideClick);
     return () => document.removeEventListener('mousedown', closeOnOutsideClick);
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const updatePosition = () => {
+      const rect = rootRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const gap = 6;
+      const viewportPadding = 12;
+      const availableBelow = window.innerHeight - rect.bottom - viewportPadding - gap;
+      const availableAbove = rect.top - viewportPadding - gap;
+      const openAbove = availableBelow < 150 && availableAbove > availableBelow;
+      const maxHeight = Math.min(240, Math.max(120, openAbove ? availableAbove : availableBelow));
+      setMenuPosition({
+        top: openAbove ? rect.top - gap : rect.bottom + gap,
+        left: rect.left,
+        width: rect.width,
+        maxHeight,
+        openAbove,
+      });
+    };
+    updatePosition();
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+    return () => {
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [open]);
 
   const choose = (nextValue: string) => {
     onChange(nextValue);
@@ -92,7 +132,7 @@ export default function EditableCombobox({
       <button
         type="button"
         className="editable-combobox-toggle"
-        aria-label="Mở danh sách gợi ý"
+        aria-label={text('Mở danh sách gợi ý', 'Open suggestions')}
         onClick={() => {
           if (open) {
             setOpen(false);
@@ -103,10 +143,22 @@ export default function EditableCombobox({
       >
         <ChevronDown size={17} />
       </button>
-      {open && filteredSuggestions.length > 0 && (
-        <div className="editable-combobox-menu" id={listboxId} role="listbox">
+      {open && filteredSuggestions.length > 0 && createPortal(
+        <div
+          ref={menuRef}
+          className="editable-combobox-menu editable-combobox-portal"
+          id={listboxId}
+          role="listbox"
+          style={{
+            left: menuPosition.left,
+            top: menuPosition.top,
+            width: menuPosition.width,
+            maxHeight: menuPosition.maxHeight,
+            transform: menuPosition.openAbove ? 'translateY(-100%)' : undefined,
+          }}
+        >
           <div className="editable-combobox-menu-header">
-            <span>{query ? 'Kết quả phù hợp' : 'Tất cả lựa chọn'}</span>
+            <span>{query ? text('Kết quả phù hợp', 'Matching results') : text('Tất cả lựa chọn', 'All options')}</span>
             <small>{filteredSuggestions.length}</small>
           </div>
           {filteredSuggestions.map((suggestion, index) => (
@@ -123,7 +175,8 @@ export default function EditableCombobox({
               {suggestion === value && <Check size={16} />}
             </button>
           ))}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

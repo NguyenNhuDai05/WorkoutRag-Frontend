@@ -1,18 +1,19 @@
 import { useState, useEffect } from 'react';
 import { Activity, Settings, History, Sparkles, TrendingUp, Loader2, X, LogOut, User, Shield, Search, SlidersHorizontal } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { getWorkoutHistory, type WorkoutHistory, type WorkoutPlan } from '../api/workoutApi';
-import { normalizeWorkoutPlan } from '../api/types';
-import { getApiErrorMessage } from '../api/client';
-import { useAuth } from '../context/AuthContext';
+import { getWorkoutHistory, type WorkoutHistory, type WorkoutPlan } from '../../api/workoutApi';
+import { normalizeWorkoutPlan } from '../../api/types';
+import { getApiErrorMessage } from '../../api/client';
+import { useAuth } from '../../context/AuthContext';
 import './DashboardPage.css';
-import { useLanguage } from '../context/LanguageContext';
-import ModernSelect from '../components/ModernSelect';
+import { useLanguage } from '../../context/LanguageContext';
+import ModernSelect from '../../components/ModernSelect';
 
 export default function DashboardPage() {
   const { logout, username, role } = useAuth();
   const navigate = useNavigate();
   const { language, text } = useLanguage();
+  const [dashboardNow] = useState(() => Date.now());
   const [historyItems, setHistoryItems] = useState<WorkoutHistory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -75,7 +76,7 @@ export default function DashboardPage() {
       return acc + (parsed?.exercises?.length || 0);
     }, 0);
   };
-  const visibleHistory = historyItems.filter((item) => { const plan = parseWorkoutJson(item.generatedJson); const matches = !search || plan?.workoutName.toLowerCase().includes(search.toLowerCase()); const days = dateFilter === 'week' ? 7 : dateFilter === 'month' ? 30 : Infinity; return matches && (days === Infinity || Date.now() - new Date(item.date).getTime() <= days * 86400000); });
+  const visibleHistory = historyItems.filter((item) => { const plan = parseWorkoutJson(item.generatedJson); const matches = !search || plan?.workoutName.toLowerCase().includes(search.toLowerCase()); const days = dateFilter === 'week' ? 7 : dateFilter === 'month' ? 30 : Infinity; return matches && (days === Infinity || dashboardNow - new Date(item.date).getTime() <= days * 86400000); });
 
   return (
     <div className="dashboard-layout">

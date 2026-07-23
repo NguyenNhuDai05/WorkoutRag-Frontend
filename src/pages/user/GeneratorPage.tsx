@@ -1,12 +1,34 @@
 import React, { useState, useEffect } from 'react';
 import { Send, Loader2, Sparkles, Brain, ArrowLeft, CheckCircle, RefreshCcw, AlertTriangle, UserRound } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import NavBar from '../components/NavBar';
-import { generateWorkout, saveWorkout, type WorkoutPlan } from '../api/workoutApi';
-import { getApiErrorMessage } from '../api/client';
+import NavBar from '../../components/NavBar';
+import { generateWorkout, saveWorkout, type WorkoutPlan } from '../../api/workoutApi';
+import { getApiErrorMessage } from '../../api/client';
 import './GeneratorPage.css';
-import { useLanguage } from '../context/LanguageContext';
-import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/AuthContext';
+import EquipmentMultiSelect from '../../components/EquipmentMultiSelect';
+
+const equipmentSuggestions = [
+  'Bodyweight',
+  'Dumbbells',
+  'Barbell',
+  'Kettlebell',
+  'Resistance Band',
+  'Pull-up Bar',
+  'Bench',
+  'Cable Machine',
+  'Smith Machine',
+  'Squat Rack',
+  'Medicine Ball',
+  'Box',
+  'TRX',
+  'Treadmill',
+  'Stationary Bike',
+  'Jump Rope',
+  'Foam Roller',
+  'Yoga Mat',
+];
 
 const getSavedDraft = (): { goal: string; equipment: string } => {
   try {
@@ -24,11 +46,14 @@ const getSavedDraft = (): { goal: string; equipment: string } => {
 export default function GeneratorPage() {
   const navigate = useNavigate();
   const { text } = useLanguage();
-  const { hasCompletedOnboarding } = useAuth();
+  const { hasCompletedOnboarding, isCheckingOnboarding } = useAuth();
   const [isGenerating, setIsGenerating] = useState(false);
   const [savedDraft] = useState(getSavedDraft);
   const [goal, setGoal] = useState(savedDraft.goal);
-  const [equipment, setEquipment] = useState(savedDraft.equipment);
+  const [selectedEquipment, setSelectedEquipment] = useState<string[]>(
+    () => savedDraft.equipment.split(',').map(item => item.trim()).filter(Boolean),
+  );
+  const equipment = selectedEquipment.join(', ');
   const [workoutResult, setWorkoutResult] = useState<WorkoutPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [hasGenerated, setHasGenerated] = useState(false);
@@ -95,7 +120,7 @@ export default function GeneratorPage() {
     <div className="generator-page">
       <NavBar />
 
-      {!hasCompletedOnboarding && (
+      {!isCheckingOnboarding && !hasCompletedOnboarding && (
         <div className="profile-required-overlay" role="dialog" aria-modal="true" aria-labelledby="profile-required-title">
           <div className="profile-required-modal glass-panel animate-slide-up">
             <div className="profile-required-icon">
@@ -159,13 +184,15 @@ export default function GeneratorPage() {
 
               <div className="form-group">
                 <label>{text('Thiết bị hiện có', 'Available equipment')}</label>
-                <input
-                  type="text"
-                  value={equipment}
-                  onChange={(e) => setEquipment(e.target.value)}
-                  placeholder={text('Ví dụ: Bodyweight, Dumbbells, Bench', 'e.g. Bodyweight, Dumbbells, Bench')}
-                  className="glass-input"
+                <EquipmentMultiSelect
+                  value={selectedEquipment}
+                  onChange={setSelectedEquipment}
+                  suggestions={equipmentSuggestions}
+                  placeholder={text('Gõ tên thiết bị và nhấn Enter', 'Type equipment and press Enter')}
                 />
+                <small className="equipment-field-help">
+                  {text('Có thể chọn nhiều thiết bị. Nhấn Enter để thêm, Backspace hoặc × để xóa.', 'Select multiple items. Press Enter to add, Backspace or × to remove.')}
+                </small>
               </div>
 
               <button

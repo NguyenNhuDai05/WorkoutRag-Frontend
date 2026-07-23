@@ -1,15 +1,15 @@
 import { Routes, Route } from 'react-router-dom';
-import LandingPage from './pages/LandingPage';
-import AuthPage from './pages/AuthPage';
-import DashboardPage from './pages/DashBoardPage';
-import GeneratorPage from './pages/GeneratorPage';
-import OnboardingPage from './pages/OnboardingPage';
-import SettingsPage from './pages/SettingsPage';
+import LandingPage from './pages/public/LandingPage';
+import AuthPage from './pages/public/AuthPage';
+import DashboardPage from './pages/user/DashBoardPage';
+import GeneratorPage from './pages/user/GeneratorPage';
+import OnboardingPage from './pages/user/OnboardingPage';
+import SettingsPage from './pages/shared/SettingsPage';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AdminRoute } from './components/AdminRoute';
-import AdminPage from './pages/AdminPage';
-import ProfilePage from './pages/ProfilePage';
-import WorkoutDetailPage from './pages/WorkoutDetailPage';
+import AdminPage from './pages/admin/AdminPage';
+import ProfilePage from './pages/user/ProfilePage';
+import WorkoutDetailPage from './pages/user/WorkoutDetailPage';
 
 
 export default function App() {

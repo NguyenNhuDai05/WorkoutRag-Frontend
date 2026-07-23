@@ -12,6 +12,7 @@ import {
   type ReactNode,
   type SelectHTMLAttributes,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
 import './ModernSelect.css';
 
@@ -37,6 +38,8 @@ export default function ModernSelect({
 }: ModernSelectProps) {
   const id = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0, width: 0, maxHeight: 240, openAbove: false });
   const options = Children.toArray(children)
     .filter((child): child is ReactElement<OptionProps> => isValidElement<OptionProps>(child))
     .map(option => ({
@@ -53,11 +56,39 @@ export default function ModernSelect({
 
   useEffect(() => {
     const closeOnOutsideClick = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (!rootRef.current?.contains(target) && !menuRef.current?.contains(target)) setOpen(false);
     };
     document.addEventListener('mousedown', closeOnOutsideClick);
     return () => document.removeEventListener('mousedown', closeOnOutsideClick);
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const updatePosition = () => {
+      const rect = rootRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const gap = 7;
+      const padding = 12;
+      const below = window.innerHeight - rect.bottom - padding - gap;
+      const above = rect.top - padding - gap;
+      const openAbove = below < 150 && above > below;
+      setMenuPosition({
+        top: openAbove ? rect.top - gap : rect.bottom + gap,
+        left: rect.left,
+        width: rect.width,
+        maxHeight: Math.min(240, Math.max(110, openAbove ? above : below)),
+        openAbove,
+      });
+    };
+    updatePosition();
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+    return () => {
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [open]);
 
   const choose = (optionValue: string, optionDisabled = false) => {
     if (optionDisabled) return;
@@ -121,8 +152,20 @@ export default function ModernSelect({
         <span className={!selectedValue ? 'modern-select-placeholder' : ''}>{selected?.label}</span>
         <ChevronDown className="modern-select-icon" size={18} aria-hidden="true" />
       </button>
-      {open && (
-        <div id={`${id}-listbox`} className="modern-select-menu" role="listbox">
+      {open && createPortal(
+        <div
+          ref={menuRef}
+          id={`${id}-listbox`}
+          className="modern-select-menu modern-select-portal"
+          role="listbox"
+          style={{
+            top: menuPosition.top,
+            left: menuPosition.left,
+            width: menuPosition.width,
+            maxHeight: menuPosition.maxHeight,
+            transform: menuPosition.openAbove ? 'translateY(-100%)' : undefined,
+          }}
+        >
           {options.map((option, index) => (
             <button
               type="button"
@@ -138,7 +181,8 @@ export default function ModernSelect({
               {option.value === selectedValue && <Check size={17} />}
             </button>
           ))}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );
