@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLanguage, type Language } from '../context/LanguageContext';
 import './SettingsPage.css';
 import { useTheme, type Theme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 
 const languageOptions: Array<{ value: Language; label: string; description: string }> = [
   { value: 'vi', label: 'Tiếng Việt', description: 'Hiển thị giao diện bằng tiếng Việt' },
@@ -17,6 +18,11 @@ const themeOptions: Array<{ value: Theme; icon: typeof Moon }> = [
 export default function SettingsPage() {
   const { language, setLanguage, text } = useLanguage();
   const { theme, setTheme } = useTheme();
+  const { role } = useAuth();
+  const backPath = role === 'admin' ? '/admin' : '/dashboard';
+  const backLabel = role === 'admin'
+    ? text('Quay lại trang quản trị', 'Back to admin')
+    : text('Quay lại bảng điều khiển', 'Back to dashboard');
 
   return (
     <div className="settings-page">
@@ -24,8 +30,8 @@ export default function SettingsPage() {
       <div className="settings-orb settings-orb-right" />
 
       <main className="settings-container animate-fade-in">
-        <Link to="/dashboard" className="settings-back">
-          <ArrowLeft size={18} /> {text('Quay lại bảng điều khiển', 'Back to dashboard')}
+        <Link to={backPath} className="settings-back">
+          <ArrowLeft size={18} /> {backLabel}
         </Link>
 
         <div className="settings-brand">
