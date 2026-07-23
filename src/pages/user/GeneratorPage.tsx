@@ -1,120 +1,55 @@
-import React, { useState, useEffect } from 'react';
+import type { FormEvent } from 'react';
 import { Send, Loader2, Sparkles, Brain, ArrowLeft, CheckCircle, RefreshCcw, AlertTriangle, UserRound } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import NavBar from '../../components/NavBar';
-import { generateWorkout, saveWorkout, type WorkoutPlan } from '../../api/workoutApi';
-import { getApiErrorMessage } from '../../api/client';
+import NavBar from '@/components/NavBar';
 import './GeneratorPage.css';
-import { useLanguage } from '../../context/LanguageContext';
-import { useAuth } from '../../context/AuthContext';
-import EquipmentMultiSelect from '../../components/EquipmentMultiSelect';
-
-const equipmentSuggestions = [
-  'Bodyweight',
-  'Dumbbells',
-  'Barbell',
-  'Kettlebell',
-  'Resistance Band',
-  'Pull-up Bar',
-  'Bench',
-  'Cable Machine',
-  'Smith Machine',
-  'Squat Rack',
-  'Medicine Ball',
-  'Box',
-  'TRX',
-  'Treadmill',
-  'Stationary Bike',
-  'Jump Rope',
-  'Foam Roller',
-  'Yoga Mat',
-];
-
-const getSavedDraft = (): { goal: string; equipment: string } => {
-  try {
-    const draft = localStorage.getItem('workout_generator_draft');
-    if (draft) {
-      const value = JSON.parse(draft) as { goal?: string; equipment?: string };
-      return { goal: value.goal ?? '', equipment: value.equipment ?? '' };
-    }
-  } catch {
-    // Ignore an invalid local draft.
-  }
-  return { goal: '', equipment: '' };
-};
+import { useLanguage } from '@/context/LanguageContext';
+import { useAuth } from '@/context/AuthContext';
+import EquipmentMultiSelect from '@/components/EquipmentMultiSelect';
+import { EQUIPMENT_SUGGESTIONS } from '@/features/workout-generator/config/equipmentSuggestions';
+import { useWorkoutGenerator } from '@/features/workout-generator/hooks/useWorkoutGenerator';
 
 export default function GeneratorPage() {
   const navigate = useNavigate();
   const { text } = useLanguage();
   const { hasCompletedOnboarding, isCheckingOnboarding } = useAuth();
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [savedDraft] = useState(getSavedDraft);
-  const [goal, setGoal] = useState(savedDraft.goal);
-  const [selectedEquipment, setSelectedEquipment] = useState<string[]>(
-    () => savedDraft.equipment.split(',').map(item => item.trim()).filter(Boolean),
+  const generator = useWorkoutGenerator(
+    {
+      generateError: text(
+        'Đã xảy ra lỗi khi tạo bài tập. Vui lòng thử lại.',
+        'An error occurred while generating the workout. Please try again.',
+      ),
+      saveError: text(
+        'Không thể lưu bài tập. Vui lòng thử lại.',
+        'Failed to save the workout. Please try again.',
+      ),
+    },
+    () => navigate('/dashboard'),
   );
-  const equipment = selectedEquipment.join(', ');
-  const [workoutResult, setWorkoutResult] = useState<WorkoutPlan | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [hasGenerated, setHasGenerated] = useState(false);
+  const {
+    goal,
+    setGoal,
+    selectedEquipment,
+    setSelectedEquipment,
+    equipment,
+    workoutResult,
+    feedback,
+    setFeedback,
+    isGenerating,
+    isSaving,
+    isAdjusting,
+    setIsAdjusting,
+    hasGenerated,
+    error,
+  } = generator;
 
-  // Feedback state
-  const [isAdjusting, setIsAdjusting] = useState(false);
-  const [feedback, setFeedback] = useState('');
-  useEffect(() => { localStorage.setItem('workout_generator_draft', JSON.stringify({ goal, equipment })); }, [goal, equipment]);
-
-  const handleGenerate = async (e?: React.FormEvent, isAdjustment: boolean = false) => {
-    if (e) e.preventDefault();
+  const handleGenerate = (event?: FormEvent, isAdjustment = false) => {
+    event?.preventDefault();
     if (!hasCompletedOnboarding) return;
-    if (!goal) return;
-
-    setIsGenerating(true);
-    setError(null);
-    if (!isAdjustment) {
-      setHasGenerated(false);
-    }
-
-    try {
-
-      const requestPayload = isAdjustment && workoutResult ? {
-        goal: goal,
-        availableEquipment: equipment || 'Bodyweight',
-        useRag: true,
-        previousWorkoutJson: JSON.stringify(workoutResult),
-        userFeedback: feedback
-      } : {
-        goal: goal,
-        availableEquipment: equipment || 'Bodyweight',
-        useRag: true,
-      };
-
-      const response = await generateWorkout(requestPayload);
-      setWorkoutResult(response);
-      localStorage.removeItem('workout_generator_draft');
-      setHasGenerated(true);
-      setIsAdjusting(false);
-      setFeedback(''); // Clear feedback after successful adjustment
-    } catch (error: unknown) {
-      setError(getApiErrorMessage(error, text('Đã xảy ra lỗi khi tạo bài tập. Vui lòng thử lại.', 'An error occurred while generating the workout. Please try again.')));
-    } finally {
-      setIsGenerating(false);
-    }
+    void generator.generate(isAdjustment);
   };
 
-  const handleAccept = async () => {
-    try {
-      if (workoutResult) {
-        await saveWorkout({
-          prompt: goal,
-          equipment: equipment || 'BodyWeight',
-          workoutJson: JSON.stringify(workoutResult)
-        });
-      }
-      navigate('/dashboard');
-    } catch {
-      setError(text('Không thể lưu bài tập. Vui lòng thử lại', 'Failed to save the workout. Please try again'));
-    }
-  };
+  const handleAccept = () => void generator.accept();
 
   return (
     <div className="generator-page">
@@ -187,7 +122,7 @@ export default function GeneratorPage() {
                 <EquipmentMultiSelect
                   value={selectedEquipment}
                   onChange={setSelectedEquipment}
-                  suggestions={equipmentSuggestions}
+                  suggestions={[...EQUIPMENT_SUGGESTIONS]}
                   placeholder={text('Gõ tên thiết bị và nhấn Enter', 'Type equipment and press Enter')}
                 />
                 <small className="equipment-field-help">
@@ -258,7 +193,7 @@ export default function GeneratorPage() {
                 <div className="feedback-section">
                   {!isAdjusting ? (
                     <div className="feedback-actions">
-                      <button className="btn-primary accept-btn" onClick={handleAccept}>
+                      <button className="btn-primary accept-btn" onClick={handleAccept} disabled={isSaving}>
                         <CheckCircle size={18} /> {text('Chấp nhận và bắt đầu', 'Accept and start')}
                       </button>
                       <button className="btn-secondary reject-btn" onClick={() => setIsAdjusting(true)}>

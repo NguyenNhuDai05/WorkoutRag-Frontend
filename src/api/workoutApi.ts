@@ -1,4 +1,4 @@
-import { apiClient } from './client';
+import { apiClient } from '@/shared/api/httpClient';
 import { normalizeWorkoutPlan } from './types';
 import type {
   GenerateWorkoutRequest,

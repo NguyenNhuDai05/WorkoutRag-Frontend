@@ -1,6 +1,10 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import {
+  preferencesStorage,
+  type Theme,
+} from '@/shared/lib/preferencesStorage';
 
-export type Theme = 'dark' | 'light';
+export type { Theme } from '@/shared/lib/preferencesStorage';
 
 type ThemeContextType = {
   theme: Theme;
@@ -10,12 +14,10 @@ type ThemeContextType = {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    return localStorage.getItem('workoutrag_theme') === 'light' ? 'light' : 'dark';
-  });
+  const [theme, setThemeState] = useState<Theme>(preferencesStorage.getTheme);
 
   const setTheme = (nextTheme: Theme) => {
-    localStorage.setItem('workoutrag_theme', nextTheme);
+    preferencesStorage.setTheme(nextTheme);
     setThemeState(nextTheme);
   };
 

@@ -1,4 +1,4 @@
-import { apiClient } from './client';
+import { apiClient } from '@/shared/api/httpClient';
 import type { LifestyleRequest, UpdateUserProfileRequest, UserProfileResponse } from './types';
 
 export const userApi = {

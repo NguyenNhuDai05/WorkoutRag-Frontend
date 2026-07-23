@@ -1,4 +1,4 @@
-import { apiClient } from './client';
+import { apiClient } from '@/shared/api/httpClient';
 import type { AdminExercise, AdminExerciseRequest, AdminUser, AdminWorkout, UserRole } from './types';
 
 export const adminApi = {

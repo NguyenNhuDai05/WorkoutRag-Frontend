@@ -1,6 +1,13 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import type { UserRole } from '../api/types';
-import { userApi } from '../api/userApi';
+import type { UserRole } from '@/api/types';
+import { userApi } from '@/api/userApi';
+import { workoutDraftStorage } from '@/features/workout-generator/lib/workoutDraftStorage';
+import { authStorage } from '@/shared/lib/authStorage';
+import {
+  getJwtOnboardingStatus,
+  getJwtRole,
+  getJwtUsername,
+} from '@/shared/lib/jwt';
 
 type AuthContextType = {
   token: string | null;
@@ -16,59 +23,36 @@ type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const decodePayload = (token: string | null): Record<string, unknown> | null => {
-  if (!token) return null;
-  try { return JSON.parse(atob(token.split('.')[1])) as Record<string, unknown>; } catch { return null; }
-};
-const decodeOnboardingStatus = (token: string | null): boolean => {
-  const payload = decodePayload(token); const flag = payload?.hasCompletedOnboarding ?? payload?.HasCompletedOnboarding;
-  return flag === 'true' || flag === true;
-};
-const decodeUsername = (token: string | null): string | null => {
-  const payload = decodePayload(token); const value = payload?.unique_name ?? payload?.name;
-  return typeof value === 'string' ? value : null;
-};
-const decodeRole = (token: string | null): UserRole | null => {
-  const payload = decodePayload(token);
-  const value = payload?.role ?? payload?.['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
-  if (value === 'Admin' || value === 'admin') return 'admin';
-  if (value === 'Customer' || value === 'customer') return 'customer';
-  return null;
-};
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [token, setToken] = useState<string | null>(() => sessionStorage.getItem('token'));
-  const [role, setRole] = useState<UserRole | null>(() => {
-    const stored = sessionStorage.getItem('role');
-    return stored === 'admin' || stored === 'customer' ? stored : decodeRole(sessionStorage.getItem('token'));
-  });
+  const [token, setToken] = useState<string | null>(authStorage.getToken);
+  const [role, setRole] = useState<UserRole | null>(
+    () => authStorage.getRole() ?? getJwtRole(authStorage.getToken()),
+  );
   const [hasCompletedOnboarding, setHasCompleted] = useState<boolean>(() => {
-    const override = sessionStorage.getItem('hasCompletedOnboarding');
-    return override !== null ? override === 'true' : decodeOnboardingStatus(sessionStorage.getItem('token'));
+    const override = authStorage.getOnboardingStatus();
+    return override ?? getJwtOnboardingStatus(authStorage.getToken());
   });
   const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(
     () => Boolean(token) && role === 'customer',
   );
   const login = (newToken: string, hasCompletedOverride?: boolean, roleOverride?: UserRole) => {
-    sessionStorage.setItem('token', newToken); setToken(newToken);
-    const nextRole = roleOverride ?? decodeRole(newToken);
-    if (nextRole) sessionStorage.setItem('role', nextRole); setRole(nextRole);
-    const completed = hasCompletedOverride ?? decodeOnboardingStatus(newToken);
-    sessionStorage.setItem('hasCompletedOnboarding', String(completed)); setHasCompleted(completed);
+    authStorage.setToken(newToken); setToken(newToken);
+    const nextRole = roleOverride ?? getJwtRole(newToken);
+    if (nextRole) authStorage.setRole(nextRole); setRole(nextRole);
+    const completed = hasCompletedOverride ?? getJwtOnboardingStatus(newToken);
+    authStorage.setOnboardingStatus(completed); setHasCompleted(completed);
     setIsCheckingOnboarding(nextRole === 'customer');
   };
-  const setHasCompletedOnboarding = (value: boolean) => { sessionStorage.setItem('hasCompletedOnboarding', String(value)); setHasCompleted(value); };
+  const setHasCompletedOnboarding = (value: boolean) => { authStorage.setOnboardingStatus(value); setHasCompleted(value); };
   const logout = () => {
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('role');
-    sessionStorage.removeItem('hasCompletedOnboarding');
-    localStorage.removeItem('workout_generator_draft');
+    authStorage.clear();
+    workoutDraftStorage.clear();
     setToken(null);
     setRole(null);
     setHasCompleted(false);
     setIsCheckingOnboarding(false);
   };
-  useEffect(() => { const handleUnauthorized = () => { sessionStorage.removeItem('role'); setToken(null); setRole(null); setHasCompleted(false); setIsCheckingOnboarding(false); }; window.addEventListener('workoutrag:unauthorized', handleUnauthorized); return () => window.removeEventListener('workoutrag:unauthorized', handleUnauthorized); }, []);
+  useEffect(() => { const handleUnauthorized = () => { authStorage.clear(); setToken(null); setRole(null); setHasCompleted(false); setIsCheckingOnboarding(false); }; window.addEventListener('workoutrag:unauthorized', handleUnauthorized); return () => window.removeEventListener('workoutrag:unauthorized', handleUnauthorized); }, []);
   useEffect(() => {
     if (!token || role !== 'customer') {
       return;
@@ -86,7 +70,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           Boolean(profile.gender) &&
           Boolean(profile.athleticLevel) &&
           profile.lifestyleProfile !== null;
-        sessionStorage.setItem('hasCompletedOnboarding', String(completed));
+        authStorage.setOnboardingStatus(completed);
         setHasCompleted(completed);
       })
       .catch(() => {
@@ -101,7 +85,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [token, role]);
 
-  return <AuthContext.Provider value={{ token, username: decodeUsername(token), role, isAuthenticated: !!token, hasCompletedOnboarding, isCheckingOnboarding, login, logout, setHasCompletedOnboarding }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ token, username: getJwtUsername(token), role, isAuthenticated: !!token, hasCompletedOnboarding, isCheckingOnboarding, login, logout, setHasCompletedOnboarding }}>{children}</AuthContext.Provider>;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

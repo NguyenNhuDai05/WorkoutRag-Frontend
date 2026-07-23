@@ -1,4 +1,4 @@
-import { apiClient } from './client';
+import { apiClient } from '@/shared/api/httpClient';
 import type { LoginRequest, LoginResponse, RegisterRequest, RegisterResponse } from './types';
 
 export const authApi = {

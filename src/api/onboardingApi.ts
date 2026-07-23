@@ -1,4 +1,4 @@
-import { apiClient } from './client';
+import { apiClient } from '@/shared/api/httpClient';
 import type { BenchmarkRequest, BenchmarkResponse, LifestyleRequest, LifestyleResponse } from './types';
 
 export const onboardingApi = {

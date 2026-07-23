@@ -1,9 +1,9 @@
 
-import NavBar from '../../components/NavBar';
+import NavBar from '@/components/NavBar';
 import { Link } from 'react-router-dom';
 import { Target, Dna, Activity, ArrowRight, ArrowDown } from 'lucide-react';
 import './LandingPage.css';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function LandingPage() {
   const { text } = useLanguage();

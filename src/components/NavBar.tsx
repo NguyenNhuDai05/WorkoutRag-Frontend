@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Activity, Menu, X, LogOut, LayoutDashboard } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '@/context/AuthContext';
 import './NavBar.css';
-import { useLanguage } from '../context/LanguageContext';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function NavBar() {
   const [isScrolled, setIsScrolled] = useState(false);
