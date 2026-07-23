@@ -97,7 +97,7 @@
 .editable-combobox-option:hover,
 .editable-combobox-option.is-active {
   color: var(--text-primary);
-  background: rgba(255,255,255,0.055);
+  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
 }
 
 .editable-combobox-option.is-selected {
