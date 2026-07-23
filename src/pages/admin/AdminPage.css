@@ -1194,12 +1194,14 @@
   color: var(--text-secondary);
   font-size: 0.82rem;
   -webkit-box-orient: vertical;
+  line-clamp: 2;
   -webkit-line-clamp: 2;
 }
 
 .admin-exercise-item p.is-expanded {
   display: block;
   overflow: visible;
+  line-clamp: unset;
   -webkit-line-clamp: unset;
 }
 

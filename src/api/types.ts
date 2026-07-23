@@ -244,6 +244,8 @@ export interface WorkoutHistory {
   id: string;
   date: string;
   generatedJson: string;
+  userPrompt: string;
+  equipmentFilter: string;
 }
 
 export interface SaveWorkoutRequest {

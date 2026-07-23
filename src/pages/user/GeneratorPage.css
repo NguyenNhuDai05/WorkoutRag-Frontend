@@ -272,6 +272,46 @@
   font-size: 1.2rem;
 }
 
+.workout-card li:has(.generated-exercise-heading) {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.workout-card li:has(.generated-exercise-heading)::before {
+  display: none;
+}
+
+.workout-card li:has(.generated-exercise-heading):last-child {
+  border-bottom: 0;
+}
+
+.generated-exercise-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.generated-exercise-heading > span,
+.workout-card li > small {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.generated-exercise-heading > span {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.4rem;
+  border-radius: 999px;
+  color: var(--accent-primary);
+  background: var(--accent-light);
+  font-weight: 650;
+}
+
 /* Feedback Section */
 .feedback-section {
   margin-top: 1.5rem;

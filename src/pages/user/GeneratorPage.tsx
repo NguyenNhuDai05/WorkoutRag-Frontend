@@ -242,7 +242,13 @@ export default function GeneratorPage() {
                   <ul>
                     {workoutResult.exercises?.map((ex, idx) => (
                       <li key={idx}>
-                        <strong>{ex.name}</strong> — {ex.sets} {text('hiệp', 'sets')} {ex.reps ? `x ${ex.reps}` : ''}
+                        <div className="generated-exercise-heading">
+                          <strong>{ex.name}</strong>
+                        </div>
+                        <small>
+                          {ex.sets} {text('hiệp', 'sets')} {ex.reps ? `× ${ex.reps}` : ''}
+                          {ex.rest ? ` · ${text('Nghỉ', 'Rest')} ${ex.rest}` : ''}
+                        </small>
                       </li>
                     ))}
                   </ul>

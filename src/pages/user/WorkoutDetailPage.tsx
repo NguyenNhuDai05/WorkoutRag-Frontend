@@ -49,10 +49,7 @@ export default function WorkoutDetailPage() {
       <div className="detail-card glass-panel">
         <h1>{plan.workoutName}</h1>
         <p className="text-secondary">
-          {plan.goal || "Giáo án cá nhân hóa"} ·{" "}
-          {plan.duration
-            ? `${plan.duration} phút`
-            : `${plan.exercises.length} bài tập`}
+          {plan.goal || "Giáo án cá nhân hóa"} · {plan.exercises.length} bài tập
         </p>
         <div className="detail-list">
           {plan.exercises.map((ex, i) => (
